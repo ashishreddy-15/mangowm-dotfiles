@@ -42,6 +42,12 @@ on-button-left=invoke-default-action
 on-button-right=dismiss
 on-button-middle=dismiss-all
 
+# External monitor: show notifications at the right edge of the bar's 30 cm
+# column (640 px in from the screen edge, like the bar's right group) instead
+# of the far corner, where they're easy to miss. Matches by output name; another
+# monitor needs its own section: (width - 30 cm in px) / 2.
+[output=HDMI-A-1]
+outer-margin=6,640,0,0
 [grouped]
 format=<span weight="600" color="#f0f0f0">%s</span> <span color="#6f6f6f">(%g)</span>\n<span color="#a8a8a8">%b</span>
 
