@@ -1,20 +1,41 @@
 #!/usr/bin/env bash
 # One place for every system setting (SUPER+i, like Windows). Each entry opens
 # the existing GUI tool, so there is only this one shortcut to remember.
+# Two-line rows like the app menu: the setting, then its live status in dim grey
+# (Wi-Fi network, Bluetooth device, volume, power mode…), read when the menu opens
+# (~50 ms in total; each value comes from a fast query, not a slow CLI).
 
 set -euo pipefail
 
 menu="$HOME/.local/bin/rofi-toggle"
 icons="$HOME/.local/share/icons/mango-menu"
 
-# Compact menu: <width>, <rows>, <placeholder>
-small() { printf 'window { width: %s; } listview { lines: %s; } entry { placeholder: "%s"; }' "$1" "$2" "$3"; }
+# Compact menu: <width> <rows> <placeholder, which names the menu>.
+# Sets $theme to rofi options. Each quoted value needs its own -theme-str: within
+# one, rofi reads a placeholder up to the *last* quote and swallows the rest.
+# Icons sit in small rounded tiles; no key-hint footer (a short fixed list).
+small() {
+    theme=(-theme-str "window { width: $1; } listview { lines: $2; }"
+        -theme-str "element-icon { size: 26px; padding: 4px; border: 1px; border-color: #333333; border-radius: 9px; background-color: #222222; }"
+        -theme-str "entry { placeholder: \"$3\"; }"
+        -theme-str "textbox-footer { enabled: false; }")
+}
 
-# Show column 1 (label); rofi prints the whole "label<TAB>id" line, so keep only the id
-pick() { "$menu" "$@" -dmenu -i -no-custom -display-columns 1 -display-column-separator '\t' | cut -f2; }
+# Rows are "title&#10;status<TAB>id" in Pango markup (&#10; is the line break).
+# Substring matching, not fuzzy: fuzzy would pick letters out of the markup.
+pick() {
+    "$menu" "$@" -dmenu -i -no-custom -markup-rows -matching normal \
+        -display-columns 1 -display-column-separator '\t' | cut -f2
+}
 
-# item <label> <id> <icon-name>  (label shown, id returned; Rofi icon protocol)
-item() { printf '%s\t%s\0icon\x1f%s/%s.svg\n' "$1" "$2" "$icons" "$3"; }
+# Escape text for Pango markup (network and device names can contain & < >)
+esc() { local s=${1//&/&amp;}; s=${s//</&lt;}; printf '%s' "${s//>/&gt;}"; }
+
+# item <title> <status> <id> <icon-name> [hidden search words]
+item() {
+    printf '%s&#10;<span size="9216" fgcolor="#9a9a9a">%s</span>\t%s\0icon\x1f%s/%s.svg\x1fmeta\x1f%s\n' \
+        "$(esc "$1")" "$(esc "$2")" "$3" "$icons" "$4" "${5:-}"
+}
 
 # Launch a GUI app detached, or explain how to install it if missing.
 launch() {
@@ -27,14 +48,79 @@ launch() {
     setsid -f "$@" >/dev/null 2>&1
 }
 
+# ---- live status ---------------------------------------------------------------
+
+wifi_status() {
+    local type state conn wifi="" eth=""
+    while IFS=: read -r type state conn; do
+        [[ $state == connected ]] || continue
+        [[ $type == wifi && -z $wifi ]] && wifi=$conn
+        [[ $type == ethernet ]] && eth=1
+    done < <(nmcli -t -f TYPE,STATE,CONNECTION device 2>/dev/null)
+    if [[ -n $wifi ]]; then echo "Connected to $wifi"
+    elif [[ -n $eth ]]; then echo "Ethernet connected"
+    else echo "Not connected"; fi
+}
+
+bluetooth_status() {
+    bluetoothctl show 2>/dev/null | grep -q 'Powered: yes' || { echo "Off"; return; }
+    local names
+    names=$(bluetoothctl devices Connected 2>/dev/null | cut -d' ' -f3- | paste -sd ',' | sed 's/,/, /g')
+    echo "On · ${names:-no devices connected}"
+}
+
+sound_status() {
+    local vol name
+    vol=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null) || { echo "No output device"; return; }
+    name=$(wpctl inspect @DEFAULT_AUDIO_SINK@ 2>/dev/null | sed -n 's/.*node\.nick = "\(.*\)"/\1/p' | head -1)
+    if [[ $vol == *MUTED* ]]; then vol="Muted"
+    else vol=$(awk '{printf "%d%%", $2 * 100 + 0.5}' <<<"$vol"); fi
+    echo "$vol${name:+ · $name}"
+}
+
+displays_status() {
+    mmsg get all-monitors 2>/dev/null | jq -r '
+        [.monitors[] | if (.name | startswith("eDP")) then "Laptop" else "\(.width)×\(.height)" end]
+        | sort_by(. != "Laptop") | join(" + ")' 2>/dev/null || echo "Arrange screens"
+}
+
+power_status() {
+    local p
+    p=$(busctl get-property net.hadess.PowerProfiles /net/hadess/PowerProfiles \
+        net.hadess.PowerProfiles ActiveProfile 2>/dev/null | cut -d'"' -f2)
+    case $p in
+        performance) echo "Performance" ;;
+        power-saver) echo "Power saver" ;;
+        balanced)    echo "Balanced" ;;
+        *)           echo "Unavailable" ;;
+    esac
+}
+
+appearance_status() {
+    local scheme font
+    scheme=$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null)
+    font=$(gsettings get org.gnome.desktop.interface font-name 2>/dev/null | tr -d "'")
+    [[ $scheme == *dark* ]] && scheme="Dark" || scheme="Light"
+    echo "$scheme${font:+ · ${font% *}}"
+}
+
+clipboard_status() {
+    local n
+    n=$(cliphist list 2>/dev/null | wc -l)
+    ((n == 0)) && echo "Empty" || echo "$n item$( ((n == 1)) || echo s)"
+}
+
+# ---- actions -------------------------------------------------------------------
+
 power_mode() {
     local current choice
-    current="$(powerprofilesctl get 2>/dev/null || echo balanced)"
+    current=$(power_status)
+    small 460px 3 "Power mode"
     choice="$({
-        item "Performance" performance power-mode
-        item "Balanced" balanced power-mode
-        item "Power saver" power-saver power-mode
-    } | pick settings-power -theme-str "$(small 400px 3 "Power mode (now: ${current})")")" || return 0
+        item "Performance" "Fastest; uses more battery$([[ $current == Performance ]] && echo ' · current')" performance power-mode
+        item "Balanced" "The default$([[ $current == Balanced ]] && echo ' · current')" balanced power-mode
+        item "Power saver" "Longest battery life$([[ $current == "Power saver" ]] && echo ' · current')" power-saver power-mode
+    } | pick settings-power "${theme[@]}")" || return 0
     [[ -z "$choice" ]] && return 0
     powerprofilesctl set "$choice"
     notify-send -a Settings -u low "Power mode" "Set to ${choice}"
@@ -52,22 +138,23 @@ night_light() {
 }
 
 night_state="Off"
-pgrep -x wlsunset >/dev/null 2>&1 && night_state="On"
-awake_state="Off"
-[[ -e "${XDG_RUNTIME_DIR:-/tmp}/awake-mode" ]] && awake_state="On"
+pgrep -x wlsunset >/dev/null 2>&1 && night_state="On · warmer colours"
+awake_state="Off · screen dims after 4 min"
+[[ -e "${XDG_RUNTIME_DIR:-/tmp}/awake-mode" ]] && awake_state="On · screen won't dim or lock"
 
+small 460px 10 "Search settings"
 choice="$({
-    item "Wi-Fi & network" wifi wifi
-    item "Bluetooth" bluetooth bluetooth
-    item "Sound" sound sound
-    item "Displays" displays display
-    item "Appearance" appearance appearance
-    item "Power mode" power power-mode
-    item "Night light: ${night_state}" night night
-    item "Awake mode: ${awake_state}" awake night
-    item "Clear clipboard history" clipboard clear
-    item "Keyboard shortcuts" shortcuts keyboard
-} | pick settings -theme-str "$(small 400px 10 "Search settings")")" || exit 0
+    item "Wi-Fi & network" "$(wifi_status)" wifi wifi "internet wireless ethernet vpn"
+    item "Bluetooth" "$(bluetooth_status)" bluetooth bluetooth "headphones earbuds devices pair"
+    item "Sound" "$(sound_status)" sound sound "volume audio speakers microphone output input"
+    item "Displays" "$(displays_status)" displays display "monitor screen resolution scale"
+    item "Appearance" "$(appearance_status)" appearance appearance "theme dark light font icons cursor gtk"
+    item "Power mode" "$(power_status)" power power-mode "battery performance saver profile"
+    item "Night light" "$night_state" night night "warm blue light eyes evening"
+    item "Awake mode" "$awake_state" awake awake "caffeine stay on idle sleep lock"
+    item "Clear clipboard history" "$(clipboard_status)" clipboard clear "copy paste wipe"
+    item "Keyboard shortcuts" "Super + /" shortcuts keyboard "keys hotkeys keybindings help"
+} | pick settings "${theme[@]}")" || exit 0
 
 case "$choice" in
     wifi)       launch network-manager-applet nm-connection-editor ;;
