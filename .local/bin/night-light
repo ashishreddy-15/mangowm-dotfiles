@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Night light: a warmer screen in the evening (wlsunset).
+#   night-light start         apply the saved mode (run at login by autostart)
+#   night-light set <mode>    auto | on | off, saved and applied now
+#   night-light status        one line for the Settings menu
+# Modes:
+#   auto  warm from SUNSET to SUNRISE every day, fading over FADE seconds (default)
+#   on    warm right now, until you switch it off or back to auto
+#   off   never
+# Times are fixed on purpose (no location needed); change them here.
+
+set -euo pipefail
+
+SUNSET=19:00
+SUNRISE=06:30
+FADE=1800        # seconds of fade at each end
+WARM=4500        # kelvin at night (6500 = normal daylight)
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/mangowm/night-light"
+
+mode() {
+    local m=auto
+    [[ -r $state ]] && read -r m <"$state"
+    case $m in auto|on|off) echo "$m" ;; *) echo auto ;; esac
+}
+
+apply() {
+    pkill -x wlsunset 2>/dev/null || true
+    while pgrep -x wlsunset >/dev/null 2>&1; do sleep 0.05; done
+    case $(mode) in
+        auto) setsid -f wlsunset -S "$SUNRISE" -s "$SUNSET" -d "$FADE" -t "$WARM" -T 6500 >/dev/null 2>&1 ;;
+        on)   setsid -f wlsunset -t "$WARM" -T $((WARM + 1)) >/dev/null 2>&1 ;;   # same temperature day and night
+        off)  ;;
+    esac
+}
+
+case ${1:-start} in
+    start)
+        apply
+        ;;
+    set)
+        case ${2:-} in auto|on|off) ;; *) echo "usage: night-light set auto|on|off" >&2; exit 2 ;; esac
+        mkdir -p "${state%/*}"
+        echo "$2" >"$state"
+        apply
+        ;;
+    status)
+        case $(mode) in
+            auto) echo "Automatic · ${SUNSET}–${SUNRISE}" ;;
+            on)   echo "On · warmer colours until you turn it off" ;;
+            off)  echo "Off" ;;
+        esac
+        ;;
+    *)
+        echo "usage: night-light [start | set auto|on|off | status]" >&2
+        exit 2
+        ;;
+esac

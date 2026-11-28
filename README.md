@@ -21,6 +21,7 @@ searched with `Super + /`. These are plain, hand-written configs, linked into `~
 | Terminal | foot | Maple Mono NF, softer text and muted colours for long reading |
 | Shell | zsh | No framework (about 0.03 s to start): autosuggestions, syntax highlighting, fzf, a two-line prompt |
 | Editor | Neovim | lazy.nvim, Java through intellij-lsp, DAP, neotest; colour scheme matches the terminal |
+| Night light | `night-light` (wlsunset) | Warm screen every evening, 19:00–06:30 with a 30-minute fade; Settings → Night light switches between Automatic, On now and Off |
 | Idle and lock | swayidle, swaylock | Dim at 4 min, lock at 5, screen off at 6; **Awake mode** pauses all three |
 | System info | fastfetch | No logo; system, hardware (with usage bars), desktop and dev sections (Java, Maven, Node) |
 | Java | SDKMAN | Temurin 25 and Maven, put on PATH without SDKMAN's slow shell setup |

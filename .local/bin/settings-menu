@@ -126,19 +126,21 @@ power_mode() {
     notify-send -a Settings -u low "Power mode" "Set to ${choice}"
 }
 
+# Night light: Automatic (evening schedule), On now, or Off (see night-light)
 night_light() {
-    if pgrep -x wlsunset >/dev/null 2>&1; then
-        pkill -x wlsunset
-        notify-send -a Settings -u low "Night light off" ""
-    else
-        # Same temperature for day and night = warm screen right now, until turned off
-        setsid -f wlsunset -t 4500 -T 4501 >/dev/null 2>&1
-        notify-send -a Settings -u low "Night light on" "Warmer colours until you turn it off"
-    fi
+    local now choice
+    now=$("$HOME/.local/bin/night-light" status)
+    small 460px 3 "Night light"
+    choice="$({
+        item "Automatic" "Warm every evening, 19:00–06:30$([[ $now == Automatic* ]] && echo ' · current')" auto night
+        item "On now" "Warm until you turn it off$([[ $now == On* ]] && echo ' · current')" on night
+        item "Off" "Normal colours all day$([[ $now == Off ]] && echo ' · current')" off night
+    } | pick settings-night "${theme[@]}")" || return 0
+    [[ -z "$choice" ]] && return 0
+    "$HOME/.local/bin/night-light" set "$choice"
 }
 
-night_state="Off"
-pgrep -x wlsunset >/dev/null 2>&1 && night_state="On · warmer colours"
+night_state=$("$HOME/.local/bin/night-light" status)
 awake_state="Off · screen dims after 4 min"
 [[ -e "${XDG_RUNTIME_DIR:-/tmp}/awake-mode" ]] && awake_state="On · screen won't dim or lock"
 
