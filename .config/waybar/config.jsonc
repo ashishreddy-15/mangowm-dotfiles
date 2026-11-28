@@ -1,49 +1,28 @@
 // -*- mode: jsonc -*-
-// Waybar Configuration for MangoWM
+// Waybar Configuration for MangoWM: one floating, centered pill
+//   [ 1 2 3 ]        [ Sat 28 Nov · 15:19 ]        [ status ][ battery ][ tray ]
+// Apps, settings and power live in the centered menus (Super+Space / I / X).
 // Reference: man 5 waybar
 {
-    "height": 30,
+    "layer": "top",
+    "position": "top",
+    // Fixed width = floating pill centered on every monitor
+    "width": 960,
+    "height": 32,
+    "margin-top": 6,
     "spacing": 4,
 
     "modules-left": [
-        "custom/launcher",
-        "mango/workspaces",
-        "mango/window"
+        "mango/workspaces"
     ],
     "modules-center": [
         "clock"
     ],
     "modules-right": [
-        "custom/dnd",
-        "pulseaudio",
-        "bluetooth",
-        "power-profiles-daemon",
+        "custom/status",
         "battery",
-        "tray",
-        "custom/settings",
-        "custom/power"
+        "tray"
     ],
-
-    // Start-menu style entry point (same as Super+Space)
-    "custom/launcher": {
-        "format": "󰀻",
-        "tooltip-format": "Apps (Super+Space)",
-        "on-click": "~/.local/bin/app-menu"
-    },
-
-    // One menu for Wi-Fi, Bluetooth, Sound, Displays... (same as Super+I)
-    "custom/settings": {
-        "format": "󰒓",
-        "tooltip-format": "Settings (Super+I)",
-        "on-click": "~/.local/bin/settings-menu"
-    },
-
-    // Lock, log out, restart, shut down (same as Super+X)
-    "custom/power": {
-        "format": "󰐥",
-        "tooltip-format": "Power (Super+X)",
-        "on-click": "~/.local/bin/power-menu"
-    },
 
     // MangoWM tags (workspaces, showing only occupied or active tags)
     "mango/workspaces": {
@@ -54,77 +33,23 @@
         "overview-label": "Overview"
     },
 
-    // Currently focused window title
-    "mango/window": {
-        "format": "{title}",
-        "max-length": 44,
-        "separate-outputs": true
-    },
-
-    // Centered date & time (60s interval avoids unnecessary wakeups; hover for calendar)
+    // Date & time (60s interval avoids unnecessary wakeups; hover for calendar)
     "clock": {
         "interval": 60,
-        "format": "{:%a %d %b · %H:%M}",
+        // Date in secondary grey, time in primary: same weight as the rest of the bar
+        "format": "<span color='#a8a8a8'>{0:%a %d %b}</span>   {0:%H:%M}",
         "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
     },
 
-    // Event-driven Do Not Disturb indicator (refreshed via SIGRTMIN+8 in toggle-dnd)
-    "custom/dnd": {
-        "exec": "~/.local/bin/toggle-dnd --status",
+    // Status pill: hidden unless something needs attention (hot CPU, low disk,
+    // offline, Bluetooth connected, Awake mode, Do Not Disturb). Hover for details.
+    // toggle-dnd / toggle-awake refresh it instantly via SIGRTMIN+8.
+    "custom/status": {
+        "exec": "~/.local/bin/bar-status",
         "return-type": "json",
-        "interval": "once",
+        "interval": 5,
         "signal": 8,
-        "on-click": "~/.local/bin/toggle-dnd"
-    },
-
-    // Audio volume & quick mixer controls
-    "pulseaudio": {
-        "format": "{icon} {volume}%",
-        "format-bluetooth": "{icon} 󰂯 {volume}%",
-        "format-bluetooth-muted": "󰖁 󰂯 {volume}%",
-        "format-muted": "󰖁 {volume}%",
-        "format-icons": {
-            "headphone": "󰋋",
-            "hands-free": "󰋎",
-            "headset": "󰋎",
-            "phone": "󰏲",
-            "portable": "󰏲",
-            "car": "󰄋",
-            "default": ["󰕿", "󰖀", "󰕾"]
-        },
-        "on-click": "pavucontrol",
-        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
-        "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+",
-        "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
-    },
-
-    // Wi-Fi lives in the tray (nm-applet): click it to pick a network.
-
-    // Bluetooth status; click opens the Bluetooth manager. Hidden without an adapter.
-    "bluetooth": {
-        "format": "󰂯",
-        "format-off": "󰂲",
-        "format-disabled": "󰂲",
-        "format-connected": "󰂱",
-        "format-no-controller": "",
-        "tooltip-format": "Bluetooth: {status}\nClick to manage devices",
-        "tooltip-format-connected": "Connected:\n{device_enumerate}\nClick to manage devices",
-        "tooltip-format-enumerate-connected": "{device_alias}",
-        "tooltip-format-enumerate-connected-battery": "{device_alias} ({device_battery_percentage}%)",
-        "on-click": "blueman-manager"
-    },
-
-    // System power profile indicator (natively cycles on click)
-    "power-profiles-daemon": {
-        "format": "{icon}",
-        "tooltip": true,
-        "tooltip-format": "Power profile: {profile}\nClick to cycle profile",
-        "format-icons": {
-            "default": "󰓅",
-            "performance": "󰓅",
-            "balanced": "󰾅",
-            "power-saver": "󰌪"
-        }
+        "on-click": "~/.local/bin/settings-menu"
     },
 
     // Battery charge level & semantic warning/critical states
@@ -141,7 +66,7 @@
         "tooltip-format": "{timeTo}\n{power:.1f}W"
     },
 
-    // System tray icons
+    // System tray (Wi-Fi via nm-applet, plus app icons)
     "tray": {
         "icon-size": 15,
         "spacing": 8

@@ -54,10 +54,10 @@ default-timeout=3000
 border-color=#c95d47ff
 default-timeout=0
 
-# Compact OSD overlay for volume & brightness feedback
+# Compact OSD overlay for volume & brightness feedback, just under the bar
 [category=osd]
-anchor=bottom-center
-outer-margin=0,0,28,0
+anchor=top-center
+outer-margin=10,0,0,0
 width=260
 height=64
 padding=10,14

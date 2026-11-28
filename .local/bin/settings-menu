@@ -5,6 +5,11 @@
 set -euo pipefail
 
 menu="$HOME/.local/bin/fuzzel-toggle"
+icons="$HOME/.local/share/icons/mango-menu"
+search="󰍉  "
+
+# item <label> <id> <icon-name>  (label shown, id returned; Rofi icon protocol)
+item() { printf '%s\t%s\0icon\x1f%s/%s.svg\n' "$1" "$2" "$icons" "$3"; }
 
 # Launch a GUI app detached, or explain how to install it if missing.
 launch() {
@@ -20,9 +25,12 @@ launch() {
 power_mode() {
     local current choice
     current="$(powerprofilesctl get 2>/dev/null || echo balanced)"
-    choice="$(printf 'Performance\tperformance\nBalanced\tbalanced\nPower saver\tpower-saver\n' \
-        | "$menu" settings-power --dmenu --minimal-lines --only-match --width=28 \
-            --with-nth=1 --accept-nth=2 --prompt="Power mode  " --placeholder="Now: ${current}")" || return 0
+    choice="$({
+        item "Performance" performance power-mode
+        item "Balanced" balanced power-mode
+        item "Power saver" power-saver power-mode
+    } | "$menu" settings-power --dmenu --minimal-lines --only-match --width=28 \
+            --with-nth=1 --accept-nth=2 --prompt="$search" --placeholder="Power mode (now: ${current})")" || return 0
     [[ -z "$choice" ]] && return 0
     powerprofilesctl set "$choice"
     notify-send -a Settings -u low "Power mode" "Set to ${choice}"
@@ -41,20 +49,22 @@ night_light() {
 
 night_state="Off"
 pgrep -x wlsunset >/dev/null 2>&1 && night_state="On"
+awake_state="Off"
+[[ -e "${XDG_RUNTIME_DIR:-/tmp}/awake-mode" ]] && awake_state="On"
 
-entries="Wi-Fi & network	wifi
-Bluetooth	bluetooth
-Sound	sound
-Displays	displays
-Appearance	appearance
-Power mode	power
-Night light: ${night_state}	night
-Clear clipboard history	clipboard
-Keyboard shortcuts	shortcuts"
-
-choice="$(printf '%s\n' "$entries" \
-    | "$menu" settings --dmenu --minimal-lines --only-match --width=28 \
-        --with-nth=1 --accept-nth=2 --prompt="Settings  " --placeholder="Search settings...")" || exit 0
+choice="$({
+    item "Wi-Fi & network" wifi wifi
+    item "Bluetooth" bluetooth bluetooth
+    item "Sound" sound sound
+    item "Displays" displays display
+    item "Appearance" appearance appearance
+    item "Power mode" power power-mode
+    item "Night light: ${night_state}" night night
+    item "Awake mode: ${awake_state}" awake night
+    item "Clear clipboard history" clipboard clear
+    item "Keyboard shortcuts" shortcuts keyboard
+} | "$menu" settings --dmenu --minimal-lines --only-match --width=28 \
+        --with-nth=1 --accept-nth=2 --prompt="$search" --placeholder="Search settings")" || exit 0
 
 case "$choice" in
     wifi)       launch network-manager-applet nm-connection-editor ;;
@@ -64,6 +74,7 @@ case "$choice" in
     appearance) launch nwg-look nwg-look ;;
     power)      power_mode ;;
     night)      night_light ;;
+    awake)      exec "$HOME/.local/bin/toggle-awake" ;;
     clipboard)
         cliphist wipe
         notify-send -a Settings -u low "Clipboard history cleared" ""

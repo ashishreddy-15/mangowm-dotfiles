@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Start swayidle: dim (4m), lock (5m), screen off (6m), and lock before sleep.
+# In Awake mode (see toggle-awake) only the before-sleep lock stays active,
+# so closing the lid still locks the laptop.
+
+set -euo pipefail
+
+pkill -x swayidle 2>/dev/null || true
+
+if [[ -e "${XDG_RUNTIME_DIR:-/tmp}/awake-mode" ]]; then
+    exec swayidle -w before-sleep 'swaylock -f'
+fi
+
+exec swayidle -w \
+    timeout 240 '~/.local/bin/idle-dim dim' resume '~/.local/bin/idle-dim restore' \
+    timeout 300 'swaylock -f' \
+    timeout 360 'wlopm --off "*"' resume 'wlopm --on "*"' \
+    before-sleep 'swaylock -f'

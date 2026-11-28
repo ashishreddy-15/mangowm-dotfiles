@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Awake mode on/off: stop the screen from dimming, locking, or turning off while idle
+# (lid close / sleep still locks). Shown as a coffee cup in the bar's status pill.
+
+set -euo pipefail
+
+flag="${XDG_RUNTIME_DIR:-/tmp}/awake-mode"
+
+if [[ -e "$flag" ]]; then
+    rm -f "$flag"
+    notify-send -a Settings -u low "Awake mode off" "Screen will dim and lock when idle again"
+else
+    : >"$flag"
+    notify-send -a Settings -u low "Awake mode on" "Screen won't dim or lock until you turn this off"
+fi
+
+setsid -f "$HOME/.local/bin/idle-daemon" >/dev/null 2>&1
+pkill -RTMIN+8 -x waybar 2>/dev/null || true

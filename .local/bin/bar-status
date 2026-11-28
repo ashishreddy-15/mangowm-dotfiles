@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Waybar "status pill": shows an icon only while something needs attention, and
+# prints empty text otherwise so Waybar hides the pill completely.
+# Polled every few seconds by Waybar (custom/status); reads cheap sysfs files and
+# only spawns helper commands while the matching state is actually active.
+#
+# Triggers: high CPU temperature, low disk space, offline (no Wi-Fi/Ethernet),
+#           Bluetooth device connected, Awake mode on, Do Not Disturb on.
+
+set -uo pipefail
+
+TEMP_WARN_C=85       # CPU package temperature (°C)
+DISK_WARN_PCT=10     # free space on / or $HOME below this percent …
+DISK_WARN_GB=10      # … or below this many GB
+
+runtime="${XDG_RUNTIME_DIR:-/tmp}"
+
+icons=()    # short text shown in the bar
+tips=()     # one line each in the hover tooltip
+level=info  # becomes "warn" if any warning is active
+
+# Pango markup escape for device names etc.
+esc() { local s="${1//&/&amp;}"; s="${s//</&lt;}"; s="${s//>/&gt;}"; s="${s//\\/}"; printf '%s' "${s//\"/}"; }
+
+warn() { icons+=("$1"); tips+=("$2"); level=warn; }
+info() { icons+=("$1"); tips+=("$2"); }
+
+# --- CPU temperature (Intel coretemp / AMD k10temp/zenpower, else ThinkPad/ACPI)
+cpu_temp() {
+    local h name
+    for want in coretemp k10temp zenpower thinkpad acpitz; do
+        for h in /sys/class/hwmon/hwmon*; do
+            read -r name <"$h/name" 2>/dev/null || continue
+            if [[ "$name" == "$want" && -r "$h/temp1_input" ]]; then
+                echo $(($(<"$h/temp1_input") / 1000))
+                return
+            fi
+        done
+    done
+}
+t="$(cpu_temp)"
+if [[ -n "$t" ]] && ((t >= TEMP_WARN_C)); then
+    warn $'\U000F050F'" ${t}°" "CPU is hot: ${t}°C"
+fi
+
+# --- Disk space on / and $HOME (once per disk: btrfs subvolumes report the same numbers)
+declare -A seen=()
+for mnt in / "$HOME"; do
+    read -r avail total bsize < <(stat -f -c "%a %b %S" "$mnt" 2>/dev/null) || continue
+    fsid="$total:$avail"
+    [[ -n "${seen[$fsid]:-}" ]] && continue
+    seen[$fsid]=1
+    ((total > 0)) || continue
+    free_pct=$((avail * 100 / total))
+    free_gb=$((avail * bsize / 1024 / 1024 / 1024))
+    if ((free_pct < DISK_WARN_PCT || free_gb < DISK_WARN_GB)); then
+        warn $'\U000F02CA'" ${free_gb}G" "Low disk space on ${mnt}: ${free_gb} GB free (${free_pct}%)"
+    fi
+done
+
+# --- Network: warn only when no physical interface is connected at all
+online=0 has_wifi=0
+for dev in /sys/class/net/*; do
+    [[ -e "$dev/device" ]] || continue          # skip lo, docker, bridges, VPNs
+    [[ -d "$dev/wireless" ]] && has_wifi=1
+    [[ "$(<"$dev/operstate")" == up ]] && online=1
+done
+if ((!online)); then
+    if ((has_wifi)); then
+        warn $'\U000F05AA' "Wi-Fi disconnected (click the Wi-Fi icon in the tray)"
+    else
+        warn $'\U000F0319' "Network disconnected"
+    fi
+fi
+
+# --- Bluetooth: kernel lists each live connection as /sys/class/bluetooth/hciN:HANDLE
+shopt -s nullglob
+bt_links=(/sys/class/bluetooth/hci*:*)
+shopt -u nullglob
+if ((${#bt_links[@]})); then
+    # Device names come from bluetoothctl; cache them per set of connections
+    key="${bt_links[*]}"
+    cache="$runtime/bar-status.bt"
+    names=""
+    if [[ -r "$cache" ]] && [[ "$(head -n1 "$cache")" == "$key" ]]; then
+        names="$(tail -n +2 "$cache")"
+    elif command -v bluetoothctl >/dev/null 2>&1; then
+        names="$(timeout 2 bluetoothctl devices Connected 2>/dev/null | cut -d' ' -f3- | paste -sd ',' | sed 's/,/, /g')"
+        printf '%s\n%s\n' "$key" "$names" >"$cache"
+    fi
+    info $'\U000F00B1' "Bluetooth connected: $(esc "${names:-device}")"
+fi
+
+# --- Awake mode (toggle-awake keeps the screen from dimming/locking)
+if [[ -e "$runtime/awake-mode" ]]; then
+    info $'\U000F0176' "Awake mode on: screen won't dim or lock (Super+Alt+A to turn off)"
+fi
+
+# --- Do Not Disturb (Mako mode)
+if makoctl mode 2>/dev/null | grep -qx dnd; then
+    info $'\U000F009B' "Do Not Disturb on (Super+Alt+N to turn off)"
+fi
+
+if ((${#icons[@]} == 0)); then
+    printf '{"text":"","class":"idle"}\n'
+    exit 0
+fi
+
+text="$(printf '%s   ' "${icons[@]}")"
+text="${text%   }"
+tooltip="$(printf '%s\\n' "${tips[@]}")"
+tooltip="${tooltip%\\n}"
+printf '{"text":"%s","tooltip":"%s","class":"%s"}\n' "$text" "$tooltip" "$level"
