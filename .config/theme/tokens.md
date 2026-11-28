@@ -10,8 +10,8 @@ The accent is light grey, but menu search matches are white and the screenshot p
 
 | Token            | `#RRGGBB` | `0xRRGGBBAA` (Mango) | `RRGGBBAA` (Swaylock)      | Role                                      |
 | ---------------- | --------- | -------------------- | ---------------------------- | ----------------------------------------- |
-| `bg_canvas`      | `#161616` | `0x161616ff`         | `161616ff`                   | Root backdrop, terminal bg, lockscreen bg |
-| `bg_surface`     | `#1c1c1c` | `0x1c1c1cff`         | `1c1c1cff`                   | Bar, launcher, notification, tooltip bg   |
+| `bg_canvas`      | `#161616` | `0x161616ff`         | `161616ff`                   | Root backdrop, terminal bg, bar pill, lockscreen bg |
+| `bg_surface`     | `#1c1c1c` | `0x1c1c1cff`         | `1c1c1cff`                   | Launcher, notification, tooltip bg (floating overlays) |
 | `bg_elevated`    | `#2e2e2e` | `0x2e2e2eff`         | `2e2e2eff`                   | Active pills, hover states, selection bg  |
 | `bg_subtle`      | `#333333` | `0x333333ff`         | `333333ff`                   | Hairline borders, terminal selection bg   |
 | `border_subtle`  | `#333333` | `0x333333ff`         | `333333ff`                   | UI hairline border (unfocused windows use `bg_elevated` #2e2e2e) |

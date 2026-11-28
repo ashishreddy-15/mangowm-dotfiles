@@ -19,7 +19,8 @@ window#waybar {
 }
 
 window#waybar > box {
-    background-color: #1c1c1c;
+    /* Same as the terminal and desktop (bg_canvas), so the bar blends with windows */
+    background-color: #161616;
     border: 1px solid #333333;
     border-radius: 10px;
     padding: 0 4px;
