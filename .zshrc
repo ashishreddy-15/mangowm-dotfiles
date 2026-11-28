@@ -17,6 +17,22 @@ export MANROFFOPT='-c'
 
 [[ -d ~/.cache/zsh ]] || mkdir -p ~/.cache/zsh
 
+# Java and Maven from SDKMAN (~/.sdkman), without SDKMAN's own shell setup, which
+# sources a large script in every new shell. Instead each tool's `current` version
+# goes on PATH and JAVA_HOME / MAVEN_HOME point at it (nothing is run), and `sdk`
+# loads SDKMAN the first time you type it. `sdk default java <version>` moves
+# `current`, so new shells follow it. Neovim's intellij-lsp uses the same JDK.
+export SDKMAN_DIR=~/.sdkman
+if [[ -d $SDKMAN_DIR/candidates ]]; then
+    path=($SDKMAN_DIR/candidates/*/current/bin(N) $path)
+    [[ -d $SDKMAN_DIR/candidates/java/current ]]  && export JAVA_HOME=$SDKMAN_DIR/candidates/java/current
+    [[ -d $SDKMAN_DIR/candidates/maven/current ]] && export MAVEN_HOME=$SDKMAN_DIR/candidates/maven/current
+fi
+sdk() {
+    unfunction sdk
+    source "$SDKMAN_DIR/bin/sdkman-init.sh" && sdk "$@"
+}
+
 # ---------------------------------------------------------------------------
 # History: large, shared between open terminals, no duplicates
 # ---------------------------------------------------------------------------
