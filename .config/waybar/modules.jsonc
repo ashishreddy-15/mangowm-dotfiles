@@ -1,19 +1,17 @@
 // -*- mode: jsonc -*-
 // Shared Waybar settings and modules, included by every bar in config.jsonc.
-// Per-monitor size (width/height) lives in config.jsonc; per-monitor text size in style.css.
+// Per-monitor height lives in config.jsonc; per-monitor text size in style.css.
 {
     "layer": "top",
     "position": "top",
     "margin-top": 6,
     "spacing": 4,
 
-    "modules-left": [
-        "mango/workspaces"
-    ],
+    // Everything sits in the center box, which style.css draws as the pill, so the
+    // pill is exactly as wide as what's in it (no fixed width, no empty gaps).
     "modules-center": [
-        "clock"
-    ],
-    "modules-right": [
+        "mango/workspaces",
+        "clock",
         "custom/status",
         "battery",
         "tray"

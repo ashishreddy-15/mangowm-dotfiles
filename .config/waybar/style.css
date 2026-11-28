@@ -12,18 +12,20 @@
     min-height: 0;
 }
 
-/* The window is transparent; the inner box is the floating pill */
-window#waybar {
+/* The bar window spans the screen but is invisible; the center box is the pill,
+   so the pill is only as wide as its contents and always centered. */
+window#waybar,
+window#waybar > box {
     background-color: transparent;
     color: #f0f0f0;
 }
 
-window#waybar > box {
+.modules-center {
     /* Same as the terminal and desktop (bg_canvas), so the bar blends with windows */
     background-color: #161616;
     border: 1px solid #333333;
     border-radius: 10px;
-    padding: 0 4px;
+    padding: 0 6px;
 }
 
 window#waybar.hidden {
@@ -104,7 +106,8 @@ tooltip label {
  * ========================================================================== */
 #clock {
     padding: 0 10px;
-    margin: 4px 0;
+    /* Extra room on both sides separates workspaces | time | status */
+    margin: 4px 14px;
     border-radius: 6px;
     color: #f0f0f0;
 }
