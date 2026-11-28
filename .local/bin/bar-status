@@ -1,113 +1,139 @@
 #!/usr/bin/env bash
 # Waybar "status pill": shows an icon only while something needs attention, and
 # prints empty text otherwise so Waybar hides the pill completely.
-# Polled every few seconds by Waybar (custom/status); reads cheap sysfs files and
-# only spawns helper commands while the matching state is actually active.
 #
 # Triggers: high CPU temperature, low disk space, offline (no Wi-Fi/Ethernet),
 #           Bluetooth device connected, Awake mode on, Do Not Disturb on.
+#
+# Runs once for as long as Waybar does (custom/status, no interval) and is built to
+# cost next to nothing while idle:
+#   - every TICK seconds it reads a few sysfs files with shell builtins: no new
+#     processes, so the CPU is woken once per tick and nothing is started;
+#   - disk space and Do Not Disturb (the only checks that need a helper command)
+#     run once a minute, and Bluetooth names are looked up only when the set of
+#     connections changes;
+#   - it prints only when the pill changes, so Waybar redraws only then;
+#   - it waits on its own named pipe in $XDG_RUNTIME_DIR/bar-status/ (one per bar),
+#     so writing a line there (toggle-dnd / toggle-awake do) refreshes it at once.
 
 set -uo pipefail
 
 TEMP_WARN_C=85       # CPU package temperature (°C)
 DISK_WARN_PCT=10     # free space on / or $HOME below this percent …
 DISK_WARN_GB=10      # … or below this many GB
+TICK=10              # seconds between checks
+SLOW_EVERY=6         # disk space and Do Not Disturb every 6 ticks (1 minute)
 
 runtime="${XDG_RUNTIME_DIR:-/tmp}"
+waybar_pid=$PPID
 
-icons=()    # short text shown in the bar
-tips=()     # one line each in the hover tooltip
-level=info  # becomes "warn" if any warning is active
+# CPU temperature sensor, found once (Intel coretemp / AMD k10temp/zenpower, else ThinkPad/ACPI)
+temp_file=""
+for want in coretemp k10temp zenpower thinkpad acpitz; do
+    for h in /sys/class/hwmon/hwmon*; do
+        read -r name <"$h/name" 2>/dev/null || continue
+        if [[ $name == "$want" && -r $h/temp1_input ]]; then temp_file=$h/temp1_input; break 2; fi
+    done
+done
 
-# Pango markup escape for device names etc.
-esc() { local s="${1//&/&amp;}"; s="${s//</&lt;}"; s="${s//>/&gt;}"; s="${s//\\/}"; printf '%s' "${s//\"/}"; }
+# Sleep without starting `sleep`: wait on a named pipe for up to TICK seconds.
+# Nothing writes to it except a refresh request, which ends the wait at once.
+# (Signals can't do this: bash finishes a `read` before running a trap.)
+pipe_dir="$runtime/bar-status"
+pipe="$pipe_dir/$$"
+mkdir -p "$pipe_dir" && rm -f "$pipe" && mkfifo "$pipe" || exit 1
+exec {nap_fd}<>"$pipe"
+trap 'rm -f "$pipe"' EXIT
+trap 'exit 0' TERM INT HUP
+refresh=0
 
-warn() { icons+=("$1"); tips+=("$2"); level=warn; }
-info() { icons+=("$1"); tips+=("$2"); }
+# Pango markup escape for device names (no subshell)
+esc() { local -n _out=$1; local s=$2; s=${s//&/&amp;}; s=${s//</&lt;}; s=${s//>/&gt;}; s=${s//\\/}; _out=${s//\"/}; }
 
-# --- CPU temperature (Intel coretemp / AMD k10temp/zenpower, else ThinkPad/ACPI)
-cpu_temp() {
-    local h name
-    for want in coretemp k10temp zenpower thinkpad acpitz; do
-        for h in /sys/class/hwmon/hwmon*; do
-            read -r name <"$h/name" 2>/dev/null || continue
-            if [[ "$name" == "$want" && -r "$h/temp1_input" ]]; then
-                echo $(($(<"$h/temp1_input") / 1000))
-                return
-            fi
-        done
+disk_icons=() disk_tips=()
+check_disk() {
+    local mnt avail total bsize key free_pct free_gb
+    local -A seen=()
+    disk_icons=() disk_tips=()
+    for mnt in / "$HOME"; do
+        read -r avail total bsize < <(stat -f -c "%a %b %S" "$mnt" 2>/dev/null) || continue
+        key="$total:$avail"                     # btrfs subvolumes report the same numbers
+        [[ -n ${seen[$key]:-} ]] && continue
+        seen[$key]=1
+        ((total > 0)) || continue
+        free_pct=$((avail * 100 / total))
+        free_gb=$((avail * bsize / 1024 / 1024 / 1024))
+        if ((free_pct < DISK_WARN_PCT || free_gb < DISK_WARN_GB)); then
+            disk_icons+=($'\U000F02CA'" ${free_gb}G")
+            disk_tips+=("Low disk space on ${mnt}: ${free_gb} GB free (${free_pct}%)")
+        fi
     done
 }
-t="$(cpu_temp)"
-if [[ -n "$t" ]] && ((t >= TEMP_WARN_C)); then
-    warn $'\U000F050F'" ${t}°" "CPU is hot: ${t}°C"
-fi
 
-# --- Disk space on / and $HOME (once per disk: btrfs subvolumes report the same numbers)
-declare -A seen=()
-for mnt in / "$HOME"; do
-    read -r avail total bsize < <(stat -f -c "%a %b %S" "$mnt" 2>/dev/null) || continue
-    fsid="$total:$avail"
-    [[ -n "${seen[$fsid]:-}" ]] && continue
-    seen[$fsid]=1
-    ((total > 0)) || continue
-    free_pct=$((avail * 100 / total))
-    free_gb=$((avail * bsize / 1024 / 1024 / 1024))
-    if ((free_pct < DISK_WARN_PCT || free_gb < DISK_WARN_GB)); then
-        warn $'\U000F02CA'" ${free_gb}G" "Low disk space on ${mnt}: ${free_gb} GB free (${free_pct}%)"
+dnd=0
+check_dnd() { dnd=0; makoctl mode 2>/dev/null | grep -qx dnd && dnd=1; }
+
+bt_key="" bt_names=""
+last="" tick=0
+while kill -0 "$waybar_pid" 2>/dev/null; do
+    if ((refresh || tick % SLOW_EVERY == 0)); then check_disk; check_dnd; fi
+    refresh=0
+
+    icons=() tips=() level=info
+
+    if [[ -n $temp_file ]] && read -r t <"$temp_file"; then
+        t=$((t / 1000))
+        if ((t >= TEMP_WARN_C)); then icons+=($'\U000F050F'" ${t}°"); tips+=("CPU is hot: ${t}°C"); level=warn; fi
     fi
-done
 
-# --- Network: warn only when no physical interface is connected at all
-online=0 has_wifi=0
-for dev in /sys/class/net/*; do
-    [[ -e "$dev/device" ]] || continue          # skip lo, docker, bridges, VPNs
-    [[ -d "$dev/wireless" ]] && has_wifi=1
-    [[ "$(<"$dev/operstate")" == up ]] && online=1
-done
-if ((!online)); then
-    if ((has_wifi)); then
-        warn $'\U000F05AA' "Wi-Fi disconnected (click the Wi-Fi icon in the tray)"
+    if ((${#disk_icons[@]})); then icons+=("${disk_icons[@]}"); tips+=("${disk_tips[@]}"); level=warn; fi
+
+    # Network: warn only when no physical interface is connected at all
+    online=0 has_wifi=0
+    for dev in /sys/class/net/*; do
+        [[ -e $dev/device ]] || continue        # skip lo, docker, bridges, VPNs
+        [[ -d $dev/wireless ]] && has_wifi=1
+        read -r state <"$dev/operstate" && [[ $state == up ]] && online=1
+    done
+    if ((!online)); then
+        level=warn
+        if ((has_wifi)); then icons+=($'\U000F05AA'); tips+=("Wi-Fi disconnected (Super+I → Wi-Fi & network)")
+        else icons+=($'\U000F0319'); tips+=("Network disconnected"); fi
+    fi
+
+    # Bluetooth: the kernel lists each live connection as /sys/class/bluetooth/hciN:HANDLE
+    shopt -s nullglob; links=(/sys/class/bluetooth/hci*:*); shopt -u nullglob
+    if ((${#links[@]})); then
+        if [[ ${links[*]} != "$bt_key" ]]; then
+            bt_key=${links[*]}
+            bt_names=$(timeout 2 bluetoothctl devices Connected 2>/dev/null | cut -d' ' -f3- | paste -sd ',' | sed 's/,/, /g')
+        fi
+        esc name "${bt_names:-device}"
+        icons+=($'\U000F00B1'); tips+=("Bluetooth connected: $name")
     else
-        warn $'\U000F0319' "Network disconnected"
+        bt_key=""
     fi
-fi
 
-# --- Bluetooth: kernel lists each live connection as /sys/class/bluetooth/hciN:HANDLE
-shopt -s nullglob
-bt_links=(/sys/class/bluetooth/hci*:*)
-shopt -u nullglob
-if ((${#bt_links[@]})); then
-    # Device names come from bluetoothctl; cache them per set of connections
-    key="${bt_links[*]}"
-    cache="$runtime/bar-status.bt"
-    names=""
-    if [[ -r "$cache" ]] && [[ "$(head -n1 "$cache")" == "$key" ]]; then
-        names="$(tail -n +2 "$cache")"
-    elif command -v bluetoothctl >/dev/null 2>&1; then
-        names="$(timeout 2 bluetoothctl devices Connected 2>/dev/null | cut -d' ' -f3- | paste -sd ',' | sed 's/,/, /g')"
-        printf '%s\n%s\n' "$key" "$names" >"$cache"
+    if [[ -e $runtime/awake-mode ]]; then
+        icons+=($'\U000F0176'); tips+=("Awake mode on: screen won't dim or lock (Super+Alt+A to turn off)")
     fi
-    info $'\U000F00B1' "Bluetooth connected: $(esc "${names:-device}")"
-fi
+    if ((dnd)); then icons+=($'\U000F009B'); tips+=("Do Not Disturb on (Super+Alt+N to turn off)"); fi
 
-# --- Awake mode (toggle-awake keeps the screen from dimming/locking)
-if [[ -e "$runtime/awake-mode" ]]; then
-    info $'\U000F0176' "Awake mode on: screen won't dim or lock (Super+Alt+A to turn off)"
-fi
+    if ((${#icons[@]} == 0)); then
+        out='{"text":"","class":"idle"}'
+    else
+        text="" tip=""
+        for i in "${!icons[@]}"; do
+            text+="${text:+  }${icons[i]}"   # 2 spaces: 16 px between icons, 12 px pill padding
+            tip+="${tip:+\\n}${tips[i]}"
+        done
+        out="{\"text\":\"$text\",\"tooltip\":\"$tip\",\"class\":\"$level\"}"
+    fi
+    if [[ $out != "$last" ]]; then
+        printf '%s\n' "$out" || exit 0          # Waybar went away
+        last=$out
+    fi
 
-# --- Do Not Disturb (Mako mode)
-if makoctl mode 2>/dev/null | grep -qx dnd; then
-    info $'\U000F009B' "Do Not Disturb on (Super+Alt+N to turn off)"
-fi
-
-if ((${#icons[@]} == 0)); then
-    printf '{"text":"","class":"idle"}\n'
-    exit 0
-fi
-
-text="$(printf '%s   ' "${icons[@]}")"
-text="${text%   }"
-tooltip="$(printf '%s\\n' "${tips[@]}")"
-tooltip="${tooltip%\\n}"
-printf '{"text":"%s","tooltip":"%s","class":"%s"}\n' "$text" "$tooltip" "$level"
+    tick=$((tick + 1))
+    read -r -t "$TICK" -u "$nap_fd" _ && refresh=1
+done

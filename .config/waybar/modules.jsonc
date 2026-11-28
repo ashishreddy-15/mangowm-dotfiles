@@ -36,12 +36,13 @@
 
     // Status pill: hidden unless something needs attention (hot CPU, low disk,
     // offline, Bluetooth connected, Awake mode, Do Not Disturb). Hover for details.
-    // toggle-dnd / toggle-awake refresh it instantly via SIGRTMIN+8.
+    // toggle-dnd / toggle-awake refresh it instantly (via its pipe in $XDG_RUNTIME_DIR/bar-status/).
     "custom/status": {
         "exec": "~/.local/bin/bar-status",
         "return-type": "json",
-        "interval": 5,
-        "signal": 8,
+        // No interval: bar-status runs once and prints only when the pill changes
+        // (checks every 10 s without starting processes). If it ever exits, restart it.
+        "restart-interval": 10,
         "on-click": "~/.local/bin/settings-menu"
     },
 
