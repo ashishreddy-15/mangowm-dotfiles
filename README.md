@@ -4,7 +4,7 @@ A calm, near-black [MangoWM](https://github.com/DreamMaoMao/mangowm) desktop on 
 easy as Windows or macOS: one floating bar, one app menu, a settings menu and a power menu, and every shortcut can be
 searched with `Super + /`. These are plain, hand-written configs, linked into `~` with GNU Stow.
 
-![Desktop: floating bar, app menu, Neovim and a terminal](screenshots/desktop.png)
+![Desktop: floating bar, fastfetch and Neovim side by side](screenshots/desktop.png)
 
 ## What's inside
 
@@ -13,7 +13,7 @@ searched with `Super + /`. These are plain, hand-written configs, linked into `~
 | Window manager | mango | Tiling with gaps, focus follows mouse, trackpad gestures, soft shadows only on floating windows |
 | Bar | waybar | One floating pill that fits its contents: workspaces · date and time · status · battery · tray; slightly smaller on external monitors |
 | Status pill | `bar-status` | Hidden until something needs attention: hot CPU, low disk, offline, Bluetooth connected, Awake mode, Do Not Disturb |
-| Menus | rofi | Spotlight-style apps, settings, power, clipboard and shortcut menus; press the same key again to close |
+| Menus | rofi | Raycast-style apps menu (icon, name, description), a settings menu that shows live status, power, clipboard and shortcut menus; press the same key again to close |
 | Notifications | mako | Top-right; the volume and brightness popup sits under the bar |
 | Terminal | foot | Maple Mono NF, softer text and muted colours for long reading |
 | Shell | zsh | No framework (about 0.03 s to start): autosuggestions, syntax highlighting, fzf, a two-line prompt |
@@ -21,6 +21,8 @@ searched with `Super + /`. These are plain, hand-written configs, linked into `~
 | Idle and lock | swayidle, swaylock | Dim at 4 min, lock at 5, screen off at 6; **Awake mode** pauses all three |
 | System info | fastfetch | No logo; system, hardware (with usage bars), desktop and dev sections (Java, Maven, Node) |
 | Java | SDKMAN | Temurin 25 and Maven, put on PATH without SDKMAN's slow shell setup |
+
+![Menus: apps, settings with live status, and power](screenshots/menus.png)
 
 All colours come from one palette, **Neutral Gray**, documented in
 [`.config/theme/tokens.md`](.config/theme/tokens.md). The UI uses pure greys, with colour only for status, and the
