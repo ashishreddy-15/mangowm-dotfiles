@@ -12,7 +12,9 @@ fi
 # cliphist lines are "<id>\t<preview>": show only the preview, return the whole line
 selection="$(cliphist list | "$HOME/.local/bin/rofi-toggle" clipboard -dmenu -i -no-custom \
     -display-columns 2 -display-column-separator '\t' \
-    -theme-str 'entry { placeholder: "Search clipboard history"; } element-icon { enabled: false; }')" || exit 0
+    -theme-str 'element-icon { enabled: false; }' \
+    -theme-str 'entry { placeholder: "Search clipboard history"; }' \
+    -theme-str "textbox-footer { str: \"<span foreground='#c6c6c6'>↵</span>  Copy      <span foreground='#c6c6c6'>Esc</span>  Close\"; }")" || exit 0
 [[ -z "$selection" ]] && exit 0
 
 cliphist decode <<< "$selection" | wl-copy

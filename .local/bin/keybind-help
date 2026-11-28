@@ -46,7 +46,9 @@ Reload window manager config	Super + Shift + R	mmsg dispatch reload_config"
 # Show "description   ·   keys"; rofi returns the row number, which picks the command
 row="$(printf '%s\n' "$shortcuts" | awk -F '\t' '{print $1 "   ·   " $2}' \
     | "$bin/rofi-toggle" shortcuts -dmenu -i -no-custom -format i \
-        -theme-str 'window { width: 760px; } listview { lines: 14; } element-icon { enabled: false; } entry { placeholder: "Search shortcuts: what do you want to do?"; }')" || exit 0
+        -theme-str 'window { width: 760px; } listview { lines: 14; } element-icon { enabled: false; }' \
+        -theme-str 'entry { placeholder: "Search shortcuts: what do you want to do?"; }' \
+        -theme-str "textbox-footer { str: \"<span foreground='#c6c6c6'>↵</span>  Run      <span foreground='#c6c6c6'>Esc</span>  Close\"; }")" || exit 0
 [[ -z "$row" ]] && exit 0
 cmd="$(printf '%s\n' "$shortcuts" | sed -n "$((row + 1))p" | cut -f3)"
 

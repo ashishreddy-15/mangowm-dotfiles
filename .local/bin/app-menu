@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Toggle the Rofi application launcher (SUPER+Space).
+# Two-line rows: app name, then its description (the .desktop Comment) in dim
+# grey at 12px. The format is set here because it needs a real newline.
 
 set -euo pipefail
 
-"$HOME/.local/bin/rofi-toggle" apps -show drun \
+format=$'{name}<span size=\'9216\' foreground=\'#9a9a9a\'>\n{comment}</span>'
+
+"$HOME/.local/bin/rofi-toggle" apps -show drun -drun-display-format "$format" \
     -theme-str 'entry { placeholder: "Search apps"; }' || true

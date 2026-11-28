@@ -1,7 +1,9 @@
 /*
  * Rofi: app launcher and every menu (Super+Space / I / X / V / /)
- * Spotlight/Raycast-style: search field on top with a hairline divider, one flat
- * list below, app icons, a soft selection pill, no lines between rows.
+ * Raycast/Alfred-style: a large search field whose placeholder names the menu,
+ * two-line rows (32 px icon, name, dim description) with a soft selection pill,
+ * and a footer with key hints. Each menu script sets its own placeholder and
+ * hints (entry / textbox-footer via -theme-str).
  * Palette: Neutral Gray (../theme/tokens.md). Reference: man rofi-theme
  */
 
@@ -59,7 +61,7 @@ window {
 }
 
 mainbox {
-    children: [ inputbar, message, listview ];
+    children: [ inputbar, message, listview, textbox-footer ];
     spacing: 0;
 }
 
@@ -67,7 +69,7 @@ mainbox {
 inputbar {
     children: [ textbox-search, entry ];
     spacing: 12px;
-    padding: 16px 18px;
+    padding: 18px 20px;
     border: 0 0 1px 0;
     border-color: @hair;
 }
@@ -84,6 +86,8 @@ textbox-search {
 
 entry {
     placeholder: "Search";
+    /* 12pt = 16px: the search text leads, like Spotlight */
+    font: "Inter Medium 12";
     text-color: @fg;
     placeholder-color: @accent-dim;
     cursor: text;
@@ -91,7 +95,7 @@ entry {
 }
 
 message {
-    padding: 10px 18px 0;
+    padding: 10px 20px 0;
     border: 0;
 }
 
@@ -99,9 +103,22 @@ textbox {
     text-color: @dim;
 }
 
-/* Results: 8 rows, spacing + selection pill instead of divider lines */
+/* Key hints, right-aligned under a hairline */
+textbox-footer {
+    str: "<span foreground='#c6c6c6'>↵</span>  Open      <span foreground='#c6c6c6'>Esc</span>  Close";
+    markup: true;
+    expand: false;
+    horizontal-align: 1;
+    padding: 10px 20px;
+    border: 1px 0 0 0;
+    border-color: @hair;
+    font: "Inter Medium 9";
+    text-color: @accent-dim;
+}
+
+/* Results: 7 rows, spacing + selection pill instead of divider lines */
 listview {
-    lines: 8;
+    lines: 7;
     columns: 1;
     fixed-height: true;
     scrollbar: false;
@@ -112,8 +129,8 @@ listview {
 
 element {
     children: [ element-icon, element-text ];
-    spacing: 12px;
-    padding: 8px 10px;
+    spacing: 14px;
+    padding: 8px 12px;
     border-radius: 8px;
     cursor: pointer;
 }
@@ -133,7 +150,7 @@ element selected.active {
 }
 
 element-icon {
-    size: 24px;
+    size: 32px;
     vertical-align: 0.5;
     cursor: inherit;
 }
