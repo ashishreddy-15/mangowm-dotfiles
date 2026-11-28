@@ -11,7 +11,7 @@ searched with `Super + /`. These are plain, hand-written configs, linked into `~
 | Part | Tool | Highlights |
 |---|---|---|
 | Window manager | mango | Tiling with gaps, focus follows mouse, trackpad gestures, soft shadows only on floating windows |
-| Bar | waybar | One floating pill: workspaces · date and time · status · battery · tray; a more compact pill on external monitors |
+| Bar | waybar | One floating pill that fits its contents: workspaces · date and time · status · battery · tray; slightly smaller on external monitors |
 | Status pill | `bar-status` | Hidden until something needs attention: hot CPU, low disk, offline, Bluetooth connected, Awake mode, Do Not Disturb |
 | Menus | rofi | Spotlight-style apps, settings, power, clipboard and shortcut menus; press the same key again to close |
 | Notifications | mako | Top-right; the volume and brightness popup sits under the bar |
@@ -19,6 +19,7 @@ searched with `Super + /`. These are plain, hand-written configs, linked into `~
 | Shell | zsh | No framework (about 0.03 s to start): autosuggestions, syntax highlighting, fzf, a two-line prompt |
 | Editor | Neovim | lazy.nvim, Java through intellij-lsp, DAP, neotest; colour scheme matches the terminal |
 | Idle and lock | swayidle, swaylock | Dim at 4 min, lock at 5, screen off at 6; **Awake mode** pauses all three |
+| System info | fastfetch | No logo; system, hardware (with usage bars), desktop and dev sections (Java, Maven, Node) |
 | Java | SDKMAN | Temurin 25 and Maven, put on PATH without SDKMAN's slow shell setup |
 
 All colours come from one palette, **Neutral Gray**, documented in
@@ -60,7 +61,7 @@ sudo pacman -S --needed mangowm waybar rofi foot mako swayidle swaylock wlopm \
   power-profiles-daemon upower libnotify jq polkit-gnome nautilus nwg-look wdisplays \
   qt5ct qt6ct adw-gtk-theme inter-font stow \
   zsh zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search zsh-completions \
-  fzf eza bat fd ripgrep tealdeer pkgfile micro \
+  fzf eza bat fd ripgrep tealdeer pkgfile micro fastfetch \
   neovim gcc make tree-sitter-cli npm
 ```
 
@@ -95,7 +96,7 @@ Stow refuses to overwrite real files. If it reports a conflict, move that file a
   mango/conf.d/   window manager, split by topic: keybinds, rules, appearance, monitors…
   waybar/         bar: config.jsonc (one bar per monitor) + modules.jsonc (shared) + style.css
   rofi/           menu theme
-  foot/ mako/ swaylock/ gtk-3.0/ gtk-4.0/ qt5ct/ qt6ct/ fontconfig/
+  foot/ mako/ swaylock/ fastfetch/ gtk-3.0/ gtk-4.0/ qt5ct/ qt6ct/ fontconfig/
   nvim/           Neovim (see its own README)
   theme/          tokens.md: the palette and type scale every config copies from
 .local/bin/       menus (app, settings, power, clipboard, shortcuts), bar-status, idle and awake,
@@ -105,4 +106,5 @@ Stow refuses to overwrite real files. If it reports a conflict, move that file a
 ```
 
 `monitors.conf` describes this laptop (1920×1200 at scale 1) and a 2560×1440 external monitor on its right; change it
-for your screens. The bar widths (960 and 840 px) are in `.config/waybar/config.jsonc`.
+for your screens. The bar fits its contents (no fixed width); its height per monitor is in
+`.config/waybar/config.jsonc`.
