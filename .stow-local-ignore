@@ -20,3 +20,6 @@ _darcs
 # Repo-only files
 ^/\.stow-local-ignore
 ^/screenshots
+
+# System files (installed with sudo, see README), not linked into ~
+^/system

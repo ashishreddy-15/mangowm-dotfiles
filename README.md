@@ -17,7 +17,7 @@ searched with `Super + /`. These are plain, hand-written configs, linked into `~
 | Status | `bar-status` | Plain glyphs, hidden until something needs attention (warnings in amber first): hot CPU, low disk, offline, Bluetooth connected, Awake mode, Do Not Disturb (with how many notifications you missed), updates available. Click to see the missed notifications or install the updates |
 | Updates | `update-check` + systemd timer | Counts available updates every 4 hours with `checkupdates` (never touches the real package database) |
 | Menus | rofi | Raycast-style apps menu (icon, name, description), a settings menu that shows live status, power, clipboard and shortcut menus; press the same key again to close |
-| Notifications | mako | Top-right; the volume and brightness popup sits under the bar |
+| Notifications | mako | Top-right on the laptop; on the external monitor at the right edge of the bar's 30 cm column, under the clock, so they appear where you look. The volume and brightness popup sits under the bar |
 | Terminal | foot | Maple Mono NF, softer text and muted colours for long reading |
 | Shell | zsh | No framework (about 0.03 s to start): autosuggestions, syntax highlighting, fzf, a two-line prompt |
 | Editor | Neovim | lazy.nvim, Java through intellij-lsp, DAP, neotest; colour scheme matches the terminal |
@@ -97,6 +97,23 @@ Stow refuses to overwrite real files. If it reports a conflict, move that file a
 > **nwg-look:** pressing *Apply* in Settings → Appearance rewrites `~/.config/gtk-4.0/` with regular files. Run
 > `stow -v .` afterwards, and if it reports a conflict, move those files aside.
 
+## Login screen (Ly)
+
+[Ly](https://codeberg.org/fairyglade/ly) replaces SDDM: a calm text-mode login in the same Neutral Gray palette, with
+the date, time and battery, and your user remembered so the cursor starts in the password field. F1 shuts down,
+F2 restarts, F3 sleeps. Its config is `system/ly/config.ini` (a system file, so it's copied with sudo, not stowed).
+
+```sh
+sudo pacman -S --needed ly terminus-font
+sudo install -m 644 ~/mangowm/system/ly/config.ini /etc/ly/config.ini
+echo 'FONT=ter-v24n' | sudo tee -a /etc/vconsole.conf   # readable console text on a 1920x1200 panel
+sudo systemctl disable sddm.service
+sudo systemctl enable ly@tty2.service                    # takes effect at the next boot
+```
+
+If Ly ever fails to start, press `Ctrl + Alt + F3`, log in on that console, and switch back with
+`sudo systemctl disable ly@tty2.service && sudo systemctl enable sddm.service && reboot`.
+
 ## Layout
 
 ```text
@@ -110,6 +127,7 @@ Stow refuses to overwrite real files. If it reports a conflict, move that file a
 .local/bin/       menus (app, settings, power, clipboard, shortcuts), bar-status, idle and awake,
                   screenshot, volume and brightness popup
 .local/share/     menu icons; .desktop files that hide clutter from the app menu
+system/           files installed with sudo (Ly login screen), not stowed
 .zshrc
 ```
 
