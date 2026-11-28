@@ -100,8 +100,8 @@ Stow refuses to overwrite real files. If it reports a conflict, move that file a
 ## Login screen (Ly)
 
 [Ly](https://codeberg.org/fairyglade/ly) replaces SDDM: a calm text-mode login in the same Neutral Gray palette, with
-the date, time and battery, and your user remembered so the cursor starts in the password field. F1 shuts down,
-F2 restarts, F3 sleeps. Its config is `system/ly/config.ini` (a system file, so it's copied with sudo, not stowed).
+a big clock above the login box and your user remembered, so the cursor starts in the password field. The key hints
+are hidden, but the keys still work: F1 shuts down, F2 restarts, F3 sleeps, F7 shows the password. Its config is `system/ly/config.ini` (a system file, so it's copied with sudo, not stowed).
 
 ```sh
 sudo pacman -S --needed ly terminus-font
