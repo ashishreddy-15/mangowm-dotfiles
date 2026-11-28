@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# Waybar privacy dots, like macOS / iOS: an amber dot while an app uses the
+# microphone, a green dot while the camera is on, a red dot while screen-record
+# is recording (click the module to stop it). Hidden when none is active; hover
+# for which apps use the microphone.
+#
+# Built to cost nothing while idle. It runs once per bar (custom/privacy, no
+# interval) and wakes only when:
+#   - `pactl subscribe` reports a recording stream ("source-output") starting or
+#     stopping; then one `pactl list` says which apps. Other PipeWire chatter
+#     (a browser playing video creates streams constantly) is one short line
+#     each, read and ignored. (`pw-mon` was tried first: during video playback it
+#     prints ~4000 lines/s, which cost 38% of a core to read.)
+#   - every CAM_TICK seconds it reads the webcam's USB power state from sysfs with
+#     a shell builtin (no new process). A USB camera wakes from "suspended" while
+#     any app uses it, whether through PipeWire or directly (browsers);
+#   - `bar-refresh` writes to its pipe (screen-record does, on start and stop);
+#   - while recording, once a second, to advance the timer next to the red dot.
+# pactl's events and refresh requests share one named pipe per instance,
+# $XDG_RUNTIME_DIR/bar-privacy/<pid>, so a single `read` waits for both.
+# Screen sharing by other apps has no cheap signal (its video streams only show
+# in pw-mon), so only our own recordings get the red dot.
+
+set -uo pipefail
+
+CAM_TICK=3
+waybar_pid=$PPID
+
+C_MIC='#d4a054'      # state_warn: amber, like macOS's orange mic dot
+C_CAM='#89aa61'      # state_ok: green, like macOS's camera dot
+C_REC='#c95d47'      # state_danger: red, screen recording
+
+runtime="${XDG_RUNTIME_DIR:-/tmp}"
+
+# USB power-state files of every webcam (deduplicated)
+cam_power=()
+declare -A seen=()
+for v in /sys/class/video4linux/video*; do
+    d=$(readlink -f "$v/device" 2>/dev/null) || continue
+    for p in "$d/power/runtime_status" "$d/../power/runtime_status"; do
+        if [[ -r $p ]]; then p=$(readlink -f "$p"); [[ -z ${seen[$p]:-} ]] && cam_power+=("$p") && seen[$p]=1; break; fi
+    done
+done
+
+# Pango-markup escape for app names (no subshell)
+esc() { local -n _o=$1; local s=$2; s=${s//&/&amp;}; s=${s//</&lt;}; _o=${s//>/&gt;}; }
+
+# Apps recording from a microphone: every source-output, minus pavucontrol's level
+# meters and streams that record a speaker's monitor (desktop audio, not the mic).
+mic_apps=""
+mic_check() {
+    local monitors
+    monitors=$(pactl -f json list sources 2>/dev/null | jq -c '[.[] | select(.name | endswith(".monitor")) | .index]' 2>/dev/null)
+    mic_apps=$(pactl -f json list source-outputs 2>/dev/null | jq -r --argjson mon "${monitors:-[]}" '
+        [ .[] | select((.source as $s | $mon | index($s)) | not) | .properties
+          | select((.["application.id"] // "") != "org.PulseAudio.pavucontrol" and (.["media.name"] // "") != "Peak detect")
+          | (.["application.name"] // .["application.process.binary"] // "An app") ]
+        | unique | join(", ")' 2>/dev/null)
+}
+
+cam_on() {
+    local p s
+    for p in "${cam_power[@]}"; do read -r s <"$p" 2>/dev/null && [[ $s == active ]] && return 0; done
+    return 1
+}
+
+# Recording? Sets rec_time to the elapsed time ("0:42", "1:02:05"), from the start
+# time screen-record wrote, with bash's own clock (no process started).
+rec_time=""
+recording() {
+    local pid start _ s
+    rec_time=""
+    [[ -r $runtime/screen-recording ]] && read -r pid start _ <"$runtime/screen-recording" \
+        && kill -0 "$pid" 2>/dev/null || return 1
+    [[ $start =~ ^[0-9]+$ ]] || start=$EPOCHSECONDS
+    s=$((EPOCHSECONDS - start))
+    if ((s >= 3600)); then printf -v rec_time '%d:%02d:%02d' $((s / 3600)) $((s % 3600 / 60)) $((s % 60))
+    else printf -v rec_time '%d:%02d' $((s / 60)) $((s % 60)); fi
+}
+
+# One pipe for everything that should wake us: pactl's events and bar-refresh.
+pipe_dir="$runtime/bar-privacy"
+pipe="$pipe_dir/$$"
+mkdir -p "$pipe_dir" && rm -f "$pipe" && mkfifo "$pipe" || exit 1
+exec {events}<>"$pipe"
+pactl subscribe >"$pipe" 2>/dev/null &
+pactl_pid=$!
+trap 'kill "$pactl_pid" 2>/dev/null; rm -f "$pipe"' EXIT
+trap 'exit 0' TERM INT HUP
+
+dirty=1 last=""
+while kill -0 "$waybar_pid" 2>/dev/null; do
+    if ((dirty)); then mic_check; dirty=0; fi
+
+    text="" tip=""
+    if [[ -n $mic_apps ]]; then
+        esc apps "$mic_apps"; text+="<span size='8pt' color='$C_MIC'>●</span>"; tip+="Microphone in use: $apps"
+    fi
+    if cam_on; then
+        text+="${text:+ }<span size='8pt' color='$C_CAM'>●</span>"; tip+="${tip:+\\n}Camera in use"
+    fi
+    tick=$CAM_TICK
+    if recording; then
+        text+="${text:+ }<span size='8pt' color='$C_REC'>●</span> $rec_time"
+        tip+="${tip:+\\n}Recording the screen · $rec_time (click to stop)"
+        tick=1                                  # the timer needs a tick each second
+    fi
+    if [[ -z $text ]]; then out='{"text":"","class":"idle"}'
+    else out="{\"text\":\"$text\",\"tooltip\":\"$tip\",\"class\":\"active\"}"; fi
+    if [[ $out != "$last" ]]; then printf '%s\n' "$out" || exit 0; last=$out; fi
+
+    # Wait for the next event (or CAM_TICK); a burst of events costs one check.
+    if read -r -t "$tick" -u "$events" line; then
+        [[ $line == *source-output* || $line == refresh ]] && dirty=1
+        while read -r -t 0.1 -u "$events" line; do [[ $line == *source-output* || $line == refresh ]] && dirty=1; done
+    fi
+    kill -0 "$pactl_pid" 2>/dev/null || exit 0  # pactl ended: let Waybar restart us
+done

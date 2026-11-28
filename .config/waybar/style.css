@@ -54,12 +54,12 @@ button:hover {
 tooltip {
     background-color: #1c1c1c;
     border: 1px solid #474747;
-    border-radius: 6px;
+    border-radius: 10px;
 }
 
 tooltip label {
     color: #f0f0f0;
-    padding: 4px 6px;
+    padding: 8px 10px;
 }
 
 /* ==========================================================================
@@ -176,6 +176,37 @@ tooltip label {
 #tray > .needs-attention {
     -gtk-icon-effect: highlight;
     background-color: rgba(201, 93, 71, 0.2);
+}
+
+/* ==========================================================================
+ * Privacy dots (hidden unless active)
+ * ========================================================================== */
+#custom-privacy {
+    /* Bar-size text for the recording timer; bar-privacy makes the dots themselves smaller */
+    padding: 0 8px;
+    margin: 4px 2px;
+    border-radius: 6px;
+}
+
+/* ==========================================================================
+ * Motion: smooth hover colours; pills fade in when they appear
+ * ========================================================================== */
+#workspaces button,
+#clock,
+#battery,
+#custom-status {
+    transition: background-color 160ms ease-out, color 160ms ease-out;
+}
+
+@keyframes appear {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+#custom-status.info,
+#custom-status.warn,
+#custom-privacy.active {
+    animation: appear 220ms ease-out;
 }
 
 /* ==========================================================================

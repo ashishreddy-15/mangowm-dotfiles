@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Screen recording (Super+Alt+R): drag a region to record it (Esc cancels).
+# Press Super+Alt+R again, or click the red dot in the bar, to stop.
+#   screen-record          start, or stop if already recording
+#   screen-record stop     stop if recording (the red dot's click)
+# Saves to ~/Videos/Recordings as MP4. Uses the GPU's H.264 encoder (VA-API),
+# falling back to software encoding. While recording, the bar shows a red dot
+# and how long it has been recording (bar-privacy reads $XDG_RUNTIME_DIR/screen-recording).
+
+set -uo pipefail
+
+state="${XDG_RUNTIME_DIR:-/tmp}/screen-recording"   # "<wf-recorder pid> <start epoch> <file>"
+refresh="$HOME/.local/bin/bar-refresh"
+
+recording_pid() {
+    local pid _
+    [[ -r $state ]] && read -r pid _ <"$state" && kill -0 "$pid" 2>/dev/null && echo "$pid"
+}
+
+stop() {
+    local pid
+    pid=$(recording_pid) || return 1
+    kill -INT "$pid"          # wf-recorder finishes the file; the recorder below cleans up
+}
+
+# Runs detached for the whole recording: start, wait, clean up, say where it went.
+if [[ ${1:-} == __record ]]; then
+    geom=$2 file=$3
+    wf-recorder -y -g "$geom" -c h264_vaapi -d /dev/dri/renderD128 -f "$file" >/dev/null 2>&1 &
+    pid=$!
+    sleep 0.6
+    if ! kill -0 "$pid" 2>/dev/null; then          # no GPU encoder: software H.264
+        wf-recorder -y -g "$geom" -f "$file" >/dev/null 2>&1 &
+        pid=$!
+    fi
+    echo "$pid $EPOCHSECONDS $file" >"$state"      # start time: the bar shows a timer
+    "$refresh"
+    notify-send -a "Screen recording" -u low -t 2500 "Recording" \
+        "Press Super+Alt+R or click the red dot to stop"
+    wait "$pid"
+    rm -f "$state"
+    "$refresh"
+    if [[ -s $file ]]; then
+        action=$(notify-send -a "Screen recording" -A open=Open -A folder="Show in folder" \
+            "Recording saved" "${file##*/}")
+        case $action in
+            open)   xdg-open "$file" ;;
+            folder) xdg-open "${file%/*}" ;;
+        esac
+    else
+        rm -f "$file"
+        notify-send -a "Screen recording" -u critical "Recording failed" "Nothing was saved"
+    fi
+    exit 0
+fi
+
+case ${1:-toggle} in
+    stop)   stop; exit 0 ;;
+    toggle) stop && exit 0 ;;
+esac
+
+geom=$(slurp -d -b '#00000066' -c '#c6c6c6' -w 1 2>/dev/null) || exit 0   # Esc: cancel
+dir="$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos")/Recordings"
+mkdir -p "$dir"
+file="$dir/Recording $(date '+%Y-%m-%d %H.%M.%S').mp4"
+setsid -f "$0" __record "$geom" "$file" >/dev/null 2>&1

@@ -11,8 +11,11 @@ searched with `Super + /`. These are plain, hand-written configs, linked into `~
 | Part | Tool | Highlights |
 |---|---|---|
 | Window manager | mango | Tiling with gaps, focus follows mouse, trackpad gestures, soft shadows only on floating windows |
-| Bar | waybar | One floating pill that fits its contents: workspaces · date and time · status · battery · tray; slightly smaller on external monitors |
-| Status pill | `bar-status` | Hidden until something needs attention: hot CPU, low disk, offline, Bluetooth connected, Awake mode, Do Not Disturb |
+| Bar | waybar | One floating pill that fits its contents: workspaces · date and time · privacy dots · status · battery · tray; slightly smaller on external monitors |
+| Privacy dots | `bar-privacy` | Amber dot while an app uses the microphone, green while the camera is on, red while recording the screen (click to stop); event-driven, no idle cost |
+| Screen recording | `screen-record` (wf-recorder) | `Super + Alt + R`, drag a region; again (or click the red dot) to stop. GPU-encoded MP4 in `~/Videos/Recordings` |
+| Status pill | `bar-status` | Hidden until something needs attention: hot CPU, low disk, offline, Bluetooth connected, Awake mode, Do Not Disturb (with how many notifications you missed), updates available. Click it to see the missed notifications or install the updates |
+| Updates | `update-check` + systemd timer | Counts available updates every 4 hours with `checkupdates` (never touches the real package database) |
 | Menus | rofi | Raycast-style apps menu (icon, name, description), a settings menu that shows live status, power, clipboard and shortcut menus; press the same key again to close |
 | Notifications | mako | Top-right; the volume and brightness popup sits under the bar |
 | Terminal | foot | Maple Mono NF, softer text and muted colours for long reading |
@@ -50,6 +53,7 @@ terminal and editor use a softer variant for reading.
 | `Print` / `Shift + Print` / `Super + Print` | Screenshot an area / annotate it / the whole screen |
 | `Super + Alt + N` | Do Not Disturb on/off |
 | `Super + Alt + A` | Awake mode on/off (no dim, lock or screen-off; closing the lid still locks) |
+| `Super + Alt + R` | Record a region of the screen; again to stop |
 | `Super + [` / `]` | Brightness of the focused monitor |
 
 ## Install

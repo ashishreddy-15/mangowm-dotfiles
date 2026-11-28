@@ -12,6 +12,7 @@
     "modules-center": [
         "mango/workspaces",
         "clock",
+        "custom/privacy",
         "custom/status",
         "battery",
         "tray"
@@ -26,12 +27,38 @@
         "overview-label": "Overview"
     },
 
-    // Date & time (60s interval avoids unnecessary wakeups; hover for calendar)
+    // Date & time (60s interval avoids unnecessary wakeups). Hover: this month,
+    // scroll to change month, right-click back to today.
     "clock": {
         "interval": 60,
         // Date in secondary grey, time in primary: same weight as the rest of the bar
         "format": "<span color='#a8a8a8'>{0:%a %d %b}</span>   {0:%H:%M}",
-        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "calendar": {
+            "mode": "month",
+            "on-scroll": 1,
+            "format": {
+                "months": "<span color='#f0f0f0'><b>{}</b></span>",
+                "weekdays": "<span color='#8d8d8d'>{}</span>",
+                "days": "<span color='#c6c6c6'>{}</span>",
+                "today": "<span background='#c6c6c6' color='#161616'><b>{}</b></span>"
+            }
+        },
+        "actions": {
+            "on-scroll-up": "shift_down",
+            "on-scroll-down": "shift_up",
+            "on-click-right": "shift_reset"
+        }
+    },
+
+    // Privacy dots: amber = microphone, green = camera, red = screen recording
+    // (screen-record; click to stop it).
+    // Hidden when nothing is in use; hover for which apps. Event-driven (bar-privacy).
+    "custom/privacy": {
+        "exec": "~/.local/bin/bar-privacy",
+        "return-type": "json",
+        "restart-interval": 10,
+        "on-click": "~/.local/bin/screen-record stop"
     },
 
     // Status pill: hidden unless something needs attention (hot CPU, low disk,
@@ -43,7 +70,9 @@
         // No interval: bar-status runs once and prints only when the pill changes
         // (checks every 10 s without starting processes). If it ever exits, restart it.
         "restart-interval": 10,
-        "on-click": "~/.local/bin/settings-menu"
+        // Click: the action for what it shows (missed notifications, install
+        // updates), or the Settings menu when it shows nothing actionable
+        "on-click": "~/.local/bin/status-actions"
     },
 
     // Battery charge level & semantic warning/critical states

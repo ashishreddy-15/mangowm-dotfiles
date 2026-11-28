@@ -34,6 +34,7 @@ Send window to other monitor	Super + Shift + , or .	-
 Screenshot of an area	Print	$bin/screenshot region
 Screenshot and annotate	Shift + Print	$bin/screenshot annotate
 Screenshot of whole screen	Super + Print	$bin/screenshot full
+Record the screen (again to stop)	Super + Alt + R	$bin/screen-record
 Dismiss notification	Super + Backspace	makoctl dismiss
 Show last notification again	Super + Shift + Backspace	makoctl restore
 Do not disturb on / off	Super + Alt + N	$bin/toggle-dnd
