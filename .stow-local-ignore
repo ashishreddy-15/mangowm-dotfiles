@@ -1,0 +1,22 @@
+# Files in this repo that `stow .` must NOT link into ~.
+# This file replaces stow's built-in ignore list, so the defaults are repeated first.
+RCS
+.+,v
+CVS
+\.\#.+
+\.cvsignore
+\.svn
+_darcs
+\.hg
+\.git
+\.gitignore
+\.gitmodules
+.+~
+\#.*\#
+^/README.*
+^/LICENSE.*
+^/COPYING
+
+# Repo-only files
+^/\.stow-local-ignore
+^/screenshots

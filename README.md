@@ -1,0 +1,108 @@
+# mangowm-dotfiles
+
+A calm, near-black [MangoWM](https://github.com/DreamMaoMao/mangowm) desktop on CachyOS (Arch). It's built to feel as
+easy as Windows or macOS: one floating bar, one app menu, a settings menu and a power menu, and every shortcut can be
+searched with `Super + /`. These are plain, hand-written configs, linked into `~` with GNU Stow.
+
+![Desktop: floating bar, app menu, Neovim and a terminal](screenshots/desktop.png)
+
+## What's inside
+
+| Part | Tool | Highlights |
+|---|---|---|
+| Window manager | mango | Tiling with gaps, focus follows mouse, trackpad gestures, soft shadows only on floating windows |
+| Bar | waybar | One floating pill: workspaces · date and time · status · battery · tray; a more compact pill on external monitors |
+| Status pill | `bar-status` | Hidden until something needs attention: hot CPU, low disk, offline, Bluetooth connected, Awake mode, Do Not Disturb |
+| Menus | rofi | Spotlight-style apps, settings, power, clipboard and shortcut menus; press the same key again to close |
+| Notifications | mako | Top-right; the volume and brightness popup sits under the bar |
+| Terminal | foot | Maple Mono NF, softer text and muted colours for long reading |
+| Shell | zsh | No framework (about 0.03 s to start): autosuggestions, syntax highlighting, fzf, a two-line prompt |
+| Editor | Neovim | lazy.nvim, Java through intellij-lsp, DAP, neotest; colour scheme matches the terminal |
+| Idle and lock | swayidle, swaylock | Dim at 4 min, lock at 5, screen off at 6; **Awake mode** pauses all three |
+| Java | SDKMAN | Temurin 25 and Maven, put on PATH without SDKMAN's slow shell setup |
+
+All colours come from one palette, **Neutral Gray**, documented in
+[`.config/theme/tokens.md`](.config/theme/tokens.md). The UI uses pure greys, with colour only for status, and the
+terminal and editor use a softer variant for reading.
+
+## Keys
+
+`Super` is the Windows key. **`Super + /` opens a searchable list of every shortcut**; pick one to run it.
+
+| Keys | Does |
+|---|---|
+| `Super + Space` | Apps |
+| `Super + Enter` / `E` | Terminal / Files |
+| `Super + I` | Settings: Wi-Fi, Bluetooth, sound, displays, appearance, power mode, night light, Awake mode |
+| `Super + V` | Clipboard history |
+| `Super + X` | Power: lock, sleep, log out, restart, shut down |
+| `Super + Esc` | Lock |
+| `Super + Q` | Close window |
+| `Super + F` / `M` / `T` | Fullscreen / maximize / float or tile |
+| `Super + O` | Overview of all windows (or swipe up with 3 fingers) |
+| `Super + Tab` | Next window |
+| `Super + arrows` (or `H J K L`) | Move focus (`+ Shift`: move the window, `+ Ctrl`: resize it) |
+| `Super + 1 … 9` | Go to a workspace (`+ Shift`: send the window there) |
+| `Super + ,` / `.` | Focus the other monitor (`+ Shift`: send the window there) |
+| `Print` / `Shift + Print` / `Super + Print` | Screenshot an area / annotate it / the whole screen |
+| `Super + Alt + N` | Do Not Disturb on/off |
+| `Super + Alt + A` | Awake mode on/off (no dim, lock or screen-off; closing the lid still locks) |
+| `Super + [` / `]` | Brightness of the focused monitor |
+
+## Install
+
+Everything except one font comes from the CachyOS repositories:
+
+```sh
+sudo pacman -S --needed mangowm waybar rofi foot mako swayidle swaylock wlopm \
+  brightnessctl ddcutil cliphist wl-clipboard grim slurp swappy wlsunset \
+  network-manager-applet blueman bluez-utils pavucontrol wireplumber playerctl \
+  power-profiles-daemon upower libnotify jq polkit-gnome nautilus nwg-look wdisplays \
+  qt5ct qt6ct adw-gtk-theme inter-font stow \
+  zsh zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search zsh-completions \
+  fzf eza bat fd ripgrep tealdeer pkgfile micro \
+  neovim gcc make tree-sitter-cli npm
+```
+
+- **Font:** [Maple Mono NF](https://github.com/subframe7536/maple-font/releases) goes in `~/.local/share/fonts`, then
+  run `fc-cache -f`.
+- **Java (optional):** install [SDKMAN](https://sdkman.io) with `curl -s "https://get.sdkman.io?rcupdate=false" | bash`,
+  then `sdk install java 25.0.5.1+2-tem` and `sdk install maven`. `.zshrc` picks them up; there's no need to let SDKMAN
+  edit it.
+- **"Command not found" hints (optional):** `sudo pkgfile -u` once, then
+  `sudo systemctl enable --now pkgfile-update.timer`.
+
+Then link the configs and log in to MangoWM:
+
+```sh
+git clone https://github.com/ashishreddy-15/mangowm-dotfiles.git ~/mangowm
+cd ~/mangowm
+stow -n -v .   # dry run: shows what would be linked
+stow -v .      # link everything into ~
+chsh -s /usr/bin/zsh
+```
+
+Stow refuses to overwrite real files. If it reports a conflict, move that file aside and run it again. Don't run
+`stow -D .` first, because that removes every link before the new ones are made.
+
+> **nwg-look:** pressing *Apply* in Settings → Appearance rewrites `~/.config/gtk-4.0/` with regular files. Run
+> `stow -v .` afterwards, and if it reports a conflict, move those files aside.
+
+## Layout
+
+```text
+.config/
+  mango/conf.d/   window manager, split by topic: keybinds, rules, appearance, monitors…
+  waybar/         bar: config.jsonc (one bar per monitor) + modules.jsonc (shared) + style.css
+  rofi/           menu theme
+  foot/ mako/ swaylock/ gtk-3.0/ gtk-4.0/ qt5ct/ qt6ct/ fontconfig/
+  nvim/           Neovim (see its own README)
+  theme/          tokens.md: the palette and type scale every config copies from
+.local/bin/       menus (app, settings, power, clipboard, shortcuts), bar-status, idle and awake,
+                  screenshot, volume and brightness popup
+.local/share/     menu icons; .desktop files that hide clutter from the app menu
+.zshrc
+```
+
+`monitors.conf` describes this laptop (1920×1200 at scale 1) and a 2560×1440 external monitor on its right; change it
+for your screens. The bar widths (960 and 840 px) are in `.config/waybar/config.jsonc`.
