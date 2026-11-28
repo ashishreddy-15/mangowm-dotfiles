@@ -1,3 +1,5 @@
+@import "accent.css";   /* @accent: the desktop's accent colour (Settings -> Accent colour) */
+
 /*
  * Waybar Stylesheet — Neutral Gray, transparent bar
  * Palette & typography tokens: ../.config/theme/tokens.md
@@ -89,8 +91,8 @@ tooltip label {
 
 /* ==========================================================================
  * Left: workspaces. The active number sits in square brackets drawn in the
- * focus accent (state_info blue #7393b3: "you are here", like macOS/Windows
- * selection blue; it doesn't clash with amber/green/red, which mean status).
+ * accent (@accent from accent.css, blue by default: "you are here", like the
+ * macOS/Windows selection colour; never green/amber/red, which mean status).
  * GTK can't insert "[" text, so each bracket is three 2 px lines: a bar plus a
  * short tick at the top and bottom. Others are dim; empty ones are hidden.
  * ========================================================================== */
@@ -113,8 +115,8 @@ tooltip label {
     border-radius: 0;
     background-color: transparent;
     background-image:
-        linear-gradient(#7393b3, #7393b3), linear-gradient(#7393b3, #7393b3), linear-gradient(#7393b3, #7393b3),
-        linear-gradient(#7393b3, #7393b3), linear-gradient(#7393b3, #7393b3), linear-gradient(#7393b3, #7393b3);
+        linear-gradient(@accent, @accent), linear-gradient(@accent, @accent), linear-gradient(@accent, @accent),
+        linear-gradient(@accent, @accent), linear-gradient(@accent, @accent), linear-gradient(@accent, @accent);
     background-size: 2px 100%, 5px 2px, 5px 2px, 2px 100%, 5px 2px, 5px 2px;
     background-position: left center, left top, left bottom, right center, right top, right bottom;
     background-repeat: no-repeat;

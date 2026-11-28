@@ -6,7 +6,7 @@ Surfaces use tonal elevation and `1px`/`2px` hairline borders on a `4px` grid. N
 ## Color Palette
 
 Neutral greys (no colour tint); colour is reserved for the semantic state tokens below.
-The accent is light grey, but menu search matches are white and the screenshot pen uses `state_danger`.
+UI chrome is grey. The one colour accent (default `state_info` blue `#7393b3`) is used only for "you are here": the bar's active workspace, the focused window border and the selected menu row. It can be switched in Settings → Accent colour (`.local/bin/accent`) to teal `#579b9b`, lavender `#9588bf`, slate `#8491a2` or graphite `#9a9a9a`; all sit at 5.6–6.4:1 on `#161616`, and green/amber/red are never accents. Status colours appear only while their state lasts. The screenshot pen uses `state_danger`.
 
 | Token            | `#RRGGBB` | `0xRRGGBBAA` (Mango) | `RRGGBBAA` (Swaylock)      | Role                                      |
 | ---------------- | --------- | -------------------- | ---------------------------- | ----------------------------------------- |
@@ -16,7 +16,7 @@ The accent is light grey, but menu search matches are white and the screenshot p
 | `bg_subtle`      | `#333333` | `0x333333ff`         | `333333ff`                   | Hairline borders, terminal selection bg   |
 | `border_subtle`  | `#333333` | `0x333333ff`         | `333333ff`                   | UI hairline border (unfocused windows use `bg_elevated` #2e2e2e) |
 | `border_muted`   | `#474747` | `0x474747ff`         | `474747ff`                   | Floating overlay borders (Rofi, Mako, tooltips), idle lock ring |
-| `border_focus`   | `#8d8d8d` | `0x8d8d8dff`         | `8d8d8dff`                   | Focused window border (mid-grey: visible, not glaring) |
+| `border_focus`   | `#7393b3` | `0x7393b3ff`         | `7393b3ff`                   | Focused window border (= `state_info`, the accent) |
 | `text_primary`   | `#f0f0f0` | `0xf0f0f0ff`         | `f0f0f0ff`                   | Primary text (WCAG AAA on `bg_surface`)   |
 | `text_secondary` | `#a8a8a8` | `0xa8a8a8ff`         | `a8a8a8ff`                   | Window titles, inactive tabs, sublabels   |
 | `text_muted`     | `#6f6f6f` | `0x6f6f6fff`         | `6f6f6fff`                   | Placeholders, counters, muted status      |
@@ -30,7 +30,7 @@ The accent is light grey, but menu search matches are white and the screenshot p
 | `state_ok`      | `#89aa61` | `0x89aa61ff` | `89aa61ff` | Charging, maximized window, lock verifying    |
 | `state_warn`    | `#d4a054` | `0xd4a054ff` | `d4a054ff` | Battery warning, caps lock active             |
 | `state_danger`  | `#c95d47` | `0xc95d47ff` | `c95d47ff` | Urgent, critical battery, error, disconnected |
-| `state_info`    | `#7393b3` | `0x7393b3ff` | `7393b3ff` | Scratchpad window, lock cleared               |
+| `state_info`    | `#7393b3` | `0x7393b3ff` | `7393b3ff` | The accent: active workspace, focused window and scratchpad border, selected menu row (18% tint), lock cleared |
 | `state_global`  | `#a87ca0` | `0xa87ca0ff` | `a87ca0ff` | Global/sticky window border                   |
 | `state_overlay` | `#5fa38b` | `0x5fa38bff` | `5fa38bff` | Overlay window border                         |
 

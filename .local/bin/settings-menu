@@ -127,6 +127,18 @@ power_mode() {
 }
 
 # Night light: Automatic (evening schedule), On now, or Off (see night-light)
+# Accent colour: the one "you are here" colour (bar, focused window, menus); see accent
+accent_menu() {
+    local now name hex choice
+    now=$("$HOME/.local/bin/accent" current)
+    small 460px 5 "Accent colour"
+    choice="$(while read -r name hex; do
+        item "${name^}" "$hex$([[ $name == "$now" ]] && echo ' · current')" "$name" "accent-$name"
+    done < <("$HOME/.local/bin/accent" list) | pick settings-accent "${theme[@]}")" || return 0
+    [[ -z "$choice" ]] && return 0
+    "$HOME/.local/bin/accent" set "$choice"
+}
+
 night_light() {
     local now choice
     now=$("$HOME/.local/bin/night-light" status)
@@ -144,13 +156,16 @@ night_state=$("$HOME/.local/bin/night-light" status)
 awake_state="Off · screen dims after 4 min"
 [[ -e "${XDG_RUNTIME_DIR:-/tmp}/awake-mode" ]] && awake_state="On · screen won't dim or lock"
 
-small 460px 10 "Search settings"
+accent_now=$("$HOME/.local/bin/accent" current)
+
+small 460px 11 "Search settings"
 choice="$({
     item "Wi-Fi & network" "$(wifi_status)" wifi wifi "internet wireless ethernet vpn"
     item "Bluetooth" "$(bluetooth_status)" bluetooth bluetooth "headphones earbuds devices pair"
     item "Sound" "$(sound_status)" sound sound "volume audio speakers microphone output input"
     item "Displays" "$(displays_status)" displays display "monitor screen resolution scale"
     item "Appearance" "$(appearance_status)" appearance appearance "theme dark light font icons cursor gtk"
+    item "Accent colour" "${accent_now^} · active workspace, focused window, menus" accent "accent-$accent_now" "color colour highlight theme blue teal"
     item "Power mode" "$(power_status)" power power-mode "battery performance saver profile"
     item "Night light" "$night_state" night night "warm blue light eyes evening"
     item "Awake mode" "$awake_state" awake awake "caffeine stay on idle sleep lock"
@@ -164,6 +179,7 @@ case "$choice" in
     sound)      launch pavucontrol pavucontrol ;;
     displays)   launch wdisplays wdisplays ;;
     appearance) launch nwg-look nwg-look ;;
+    accent)     accent_menu ;;
     power)      power_mode ;;
     night)      night_light ;;
     awake)      exec "$HOME/.local/bin/toggle-awake" ;;

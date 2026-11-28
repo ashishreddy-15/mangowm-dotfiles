@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# The desktop's one accent colour, for "you are here" only: the bar's active
+# workspace, the focused window border and the selected menu row.
+#   accent list          names, one per line ("name hex")
+#   accent current       the current name
+#   accent set <name>    write it into the three accent files and reload
+# Every option is muted and about as readable as the others (5.6–6.4:1 on
+# #161616). Green, amber and red are left out on purpose: they mean charging,
+# warning and error.
+# Files (tracked, so your choice is part of the dotfiles):
+#   ~/.config/mango/conf.d/accent.conf   focus + scratchpad border
+#   ~/.config/waybar/accent.css          @accent for the workspace brackets
+#   ~/.config/rofi/accent.rasi           18% tint for the selected row
+
+set -euo pipefail
+
+palette() {
+    cat <<'EOF'
+blue #7393b3
+teal #579b9b
+lavender #9588bf
+slate #8491a2
+graphite #9a9a9a
+EOF
+}
+
+mango_file="$HOME/.config/mango/conf.d/accent.conf"
+waybar_file="$HOME/.config/waybar/accent.css"
+rofi_file="$HOME/.config/rofi/accent.rasi"
+
+current() {
+    local hex name h
+    hex=$(sed -n 's/^@define-color accent \(#[0-9a-fA-F]\{6\}\);.*/\1/p' "$waybar_file" 2>/dev/null)
+    while read -r name h; do [[ ${h,,} == "${hex,,}" ]] && { echo "$name"; return; }; done < <(palette)
+    echo blue
+}
+
+set_accent() {
+    local name=$1 hex r g b
+    hex=$(palette | awk -v n="$name" '$1 == n { print $2 }')
+    [[ -n $hex ]] || { echo "accent: unknown name '$name' (try: accent list)" >&2; exit 2; }
+    r=$((16#${hex:1:2})) g=$((16#${hex:3:2})) b=$((16#${hex:5:2}))
+
+    printf '%s\n' "# Accent: $name (written by ~/.local/bin/accent; change it in Settings)" \
+        "focus_color=0x${hex:1}ff" \
+        "scratchpad_color=0x${hex:1}ff" >"$mango_file"
+    printf '%s\n' "/* Accent: $name (written by ~/.local/bin/accent; change it in Settings) */" \
+        "@define-color accent $hex;" >"$waybar_file"
+    printf '%s\n' "/* Accent: $name (written by ~/.local/bin/accent; change it in Settings) */" \
+        "* { accent-tint: rgba($r, $g, $b, 0.18); }" >"$rofi_file"
+
+    # Apply: mango reloads its config; waybar restarts (rofi reads it on next open)
+    mmsg dispatch reload_config >/dev/null 2>&1 || true
+    "$HOME/.config/waybar/launch-waybar.sh" >/dev/null 2>&1 || true
+}
+
+case ${1:-current} in
+    list)    palette ;;
+    current) current ;;
+    set)     set_accent "${2:-}" ;;
+    *)       echo "usage: accent [list | current | set <name>]" >&2; exit 2 ;;
+esac

@@ -29,6 +29,9 @@ configuration {
    separators) otherwise leaks into anything this file doesn't restyle. */
 @theme "/dev/null"
 
+/* @accent-tint: the selected row, from the desktop accent (Settings -> Accent colour) */
+@import "accent.rasi"
+
 * {
     bg:      #1c1c1c;
     fg:      #f0f0f0;
@@ -143,9 +146,11 @@ element alternate.active {
     text-color: @fg;
 }
 
+/* Selected row: a faint (18%) tint of the accent, the same "you are here"
+   colour as the bar's active workspace and the focused window */
 element selected.normal,
 element selected.active {
-    background-color: @sel;
+    background-color: @accent-tint;
     text-color: @fg;
 }
 
