@@ -75,7 +75,9 @@ inputbar {
 textbox-search {
     expand: false;
     str: "󰍉";
-    font: "Maple Mono NF 17";
+    /* A "Propo" Nerd Font gives the icon its real width (Maple Mono NF squeezes it
+       into one 8 px cell, so it spilled 4 px toward the search text) */
+    font: "Symbols Nerd Font, MesloLGS Nerd Font Propo, Maple Mono NF 17";
     text-color: @accent;
     vertical-align: 0.5;
 }

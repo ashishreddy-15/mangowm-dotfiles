@@ -59,14 +59,15 @@ sudo pacman -S --needed mangowm waybar rofi foot mako swayidle swaylock wlopm \
   brightnessctl ddcutil cliphist wl-clipboard grim slurp swappy wlsunset \
   network-manager-applet blueman bluez-utils pavucontrol wireplumber playerctl \
   power-profiles-daemon upower libnotify jq polkit-gnome nautilus nwg-look wdisplays \
-  qt5ct qt6ct adw-gtk-theme inter-font stow \
+  qt5ct qt6ct adw-gtk-theme inter-font ttf-meslo-nerd stow \
   zsh zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search zsh-completions \
   fzf eza bat fd ripgrep tealdeer pkgfile micro fastfetch \
   neovim gcc make tree-sitter-cli npm
 ```
 
 - **Font:** [Maple Mono NF](https://github.com/subframe7536/maple-font/releases) goes in `~/.local/share/fonts`, then
-  run `fc-cache -f`.
+  run `fc-cache -f`. Bar and menu icons come from a "Propo" Nerd Font, which gives each icon its real
+  width: `ttf-meslo-nerd` (above) or `ttf-nerd-fonts-symbols`.
 - **Java (optional):** install [SDKMAN](https://sdkman.io) with `curl -s "https://get.sdkman.io?rcupdate=false" | bash`,
   then `sdk install java 25.0.5.1+2-tem` and `sdk install maven`. `.zshrc` picks them up; there's no need to let SDKMAN
   edit it.

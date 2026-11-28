@@ -4,7 +4,10 @@
  */
 
 * {
-    font-family: "Inter", "Maple Mono NF", sans-serif;
+    /* Inter for text; icons from a "Propo" Nerd Font, whose icons take their real
+       width (Maple Mono NF fits each 12 px icon in an 8 px cell, so icons spill
+       4 px to the right and the status pill's spacing looks uneven). */
+    font-family: "Inter", "Symbols Nerd Font", "MesloLGS Nerd Font Propo", "Maple Mono NF", sans-serif;
     /* Whole-pixel size + no letter-spacing keeps glyphs on the pixel grid (crisper) */
     font-size: 14px;
     font-weight: 500;
