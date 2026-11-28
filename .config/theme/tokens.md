@@ -34,6 +34,30 @@ The accent is light grey, but menu search matches are white and the screenshot p
 | `state_global`  | `#a87ca0` | `0xa87ca0ff` | `a87ca0ff` | Global/sticky window border                   |
 | `state_overlay` | `#5fa38b` | `0x5fa38bff` | `5fa38bff` | Overlay window border                         |
 
+### Reading Surfaces (Terminal & Editor)
+
+Where you read for hours (foot, Neovim `colors/mono.lua`, zsh colours) the text is softer than the UI's `text_primary`
+and the ANSI colours are muted: each keeps its desktop hue above, with less saturation, at even brightness on
+`bg_canvas` (regular 6.5:1, bright 8.5:1). Status colours in the UI (bar, notifications) stay vivid on purpose.
+
+| Token          | Value     | Contrast on `#161616` | Usage                                              |
+| -------------- | --------- | --------------------- | -------------------------------------------------- |
+| `read_text`    | `#c8c8c8` | 10.8:1                | Terminal foreground, Neovim `Normal`               |
+| `read_bright`  | `#e0e0e0` | 13.7:1                | Neovim functions (bold)                            |
+| `read_dim`     | `#808080` | 4.6:1                 | ANSI bright black (dim terminal text)              |
+
+| ANSI     | Regular   | Bright    | From            |
+| -------- | --------- | --------- | --------------- |
+| red      | `#cb8c7f` | `#d7a79d` | `state_danger`  |
+| green    | `#89a46a` | `#a4b98c` | `state_ok`      |
+| yellow   | `#b79665` | `#c8ae89` | `state_warn`    |
+| blue     | `#849eb7` | `#a1b4c8` | `state_info`    |
+| magenta  | `#b391ac` | `#c4abc0` | `state_global`  |
+| cyan     | `#73a694` | `#93baad` | `state_overlay` |
+
+Neovim keeps its own six muted code hues (keyword, type, field, string, constant, annotation; about 7:1 each) and
+uses `state_danger` / `state_warn` for diagnostics.
+
 ## Typography
 
 - **UI Chrome** (Waybar, Rofi, Mako, Swaylock, GTK): `Inter` (`tnum` enabled in Waybar CSS)
