@@ -1,0 +1,178 @@
+#!/usr/bin/env bash
+# Hardware volume & focus-aware display brightness control with Mako OSD feedback.
+# Usage: osd-control <volume-up|volume-down|volume-mute|mic-mute|brightness-up|brightness-down>
+
+set -euo pipefail
+
+send_osd() {
+    local label="$1"
+    local text="$2"
+    local pct="${3:-}"
+    if [[ -n "$pct" ]]; then
+        notify-send -a osd -c osd \
+            -h string:x-canonical-private-synchronous:osd \
+            -h int:value:"$pct" \
+            "$label" "$text"
+    else
+        notify-send -a osd -c osd \
+            -h string:x-canonical-private-synchronous:osd \
+            "$label" "$text"
+    fi
+}
+
+report_audio() {
+    local target="$1"
+    local label="$2"
+    local info pct
+    info="$(wpctl get-volume "$target")"
+    if [[ "$info" == *"[MUTED]"* ]]; then
+        send_osd "$label" "Muted" 0
+    else
+        pct="$(awk '{printf "%d", $2 * 100 + 0.5}' <<< "$info")"
+        send_osd "$label" "${pct}%" "$pct"
+    fi
+}
+
+focused_monitor() {
+    local mon=""
+    if command -v mmsg >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+        mon="$(mmsg get all-monitors 2>/dev/null | jq -r '
+            ((if type == "array" then . else (.monitors // []) end)
+            | map(select(.is_focused == true or .focused == true))
+            | .[0].name) // empty
+        ' 2>/dev/null || true)"
+        if [[ -z "$mon" ]]; then
+            mon="$(mmsg get cursorpos 2>/dev/null | jq -r '.monitor // .output // empty' 2>/dev/null || true)"
+        fi
+    fi
+    printf '%s\n' "${mon:-eDP-1}"
+}
+
+ddc_bus_for_monitor() {
+    local mon="$1"
+    local ddc_link target
+    for ddc_link in /sys/class/drm/card*-"$mon"/ddc; do
+        [[ -e "$ddc_link" ]] || continue
+        target="$(readlink -f "$ddc_link" 2>/dev/null || true)"
+        if [[ "$target" =~ i2c-([0-9]+)$ ]]; then
+            printf '%s\n' "${BASH_REMATCH[1]}"
+            return 0
+        fi
+    done
+    return 1
+}
+
+adjust_internal_brightness() {
+    local dir="$1"
+    local cur_pct max min pct
+    cur_pct="$(brightnessctl -m | awk -F, '{gsub(/%/, "", $4); print $4}')"
+    if [[ "$dir" == "up" ]]; then
+        if (( cur_pct < 20 )); then
+            brightnessctl -q set +2%
+        else
+            brightnessctl -q set +5%
+        fi
+    else
+        max="$(brightnessctl max)"
+        min=$(( max / 100 ))
+        if (( min < 1 )); then min=1; fi
+        if (( cur_pct <= 20 )); then
+            brightnessctl -q --min-value="$min" set 2%-
+        else
+            brightnessctl -q --min-value="$min" set 5%-
+        fi
+    fi
+    pct="$(brightnessctl -m | awk -F, '{gsub(/%/, "", $4); print $4}')"
+    send_osd "Brightness" "${pct}%" "$pct"
+}
+
+adjust_external_brightness() {
+    local mon="$1"
+    local dir="$2"
+    local bus lock_file cache_file
+    if ! bus="$(ddc_bus_for_monitor "$mon")"; then
+        send_osd "Brightness · $mon" "DDC/CI unavailable"
+        return 0
+    fi
+
+    lock_file="${XDG_RUNTIME_DIR:-/tmp}/osd-brightness-bus${bus}.lock"
+    cache_file="${XDG_RUNTIME_DIR:-/tmp}/osd-brightness-bus${bus}"
+
+    (
+        flock -w 2 9 || exit 0
+        local cur="" max="" now mtime step next pct
+        now="$(date +%s)"
+        if [[ -f "$cache_file" ]]; then
+            mtime="$(stat -c %Y "$cache_file" 2>/dev/null || echo 0)"
+            if (( now - mtime <= 3 )); then
+                read -r cur max < "$cache_file" || true
+            fi
+        fi
+
+        if [[ -z "$cur" || -z "$max" ]]; then
+            if ! read -r _ _ _ cur max < <(ddcutil --bus="$bus" --sleep-multiplier=.1 --brief getvcp 10 2>/dev/null | grep -m1 '^VCP 10 '); then
+                send_osd "Brightness · $mon" "DDC/CI unavailable"
+                exit 0
+            fi
+        fi
+
+        step=$(( max * 5 / 100 ))
+        if (( step < 1 )); then step=1; fi
+        if [[ "$dir" == "up" ]]; then
+            next=$(( cur + step ))
+            if (( next > max )); then next=$max; fi
+        else
+            next=$(( cur - step ))
+            if (( next < 0 )); then next=0; fi
+        fi
+
+        ddcutil --bus="$bus" --sleep-multiplier=.1 --noverify setvcp 10 "$next" >/dev/null
+        printf '%s %s\n' "$next" "$max" > "$cache_file"
+        pct=$(( next * 100 / max ))
+        send_osd "Brightness · $mon" "${pct}%" "$pct"
+    ) 9>"$lock_file"
+}
+
+adjust_brightness() {
+    local dir="$1"
+    local mon
+    mon="$(focused_monitor)"
+    case "$mon" in
+        eDP*|LVDS*)
+            adjust_internal_brightness "$dir"
+            ;;
+        *)
+            adjust_external_brightness "$mon" "$dir"
+            ;;
+    esac
+}
+
+case "${1:-}" in
+    volume-up)
+        wpctl set-mute @DEFAULT_AUDIO_SINK@ 0
+        wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
+        report_audio @DEFAULT_AUDIO_SINK@ "Volume"
+        ;;
+    volume-down)
+        wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+        report_audio @DEFAULT_AUDIO_SINK@ "Volume"
+        ;;
+    volume-mute)
+        wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+        report_audio @DEFAULT_AUDIO_SINK@ "Volume"
+        ;;
+    mic-mute)
+        wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+        report_audio @DEFAULT_AUDIO_SOURCE@ "Microphone"
+        ;;
+    brightness-up)
+        adjust_brightness up
+        ;;
+    brightness-down)
+        adjust_brightness down
+        ;;
+    *)
+        printf 'Usage: %s <volume-up|volume-down|volume-mute|mic-mute|brightness-up|brightness-down>\n' "$0" >&2
+        exit 1
+        ;;
+esac

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Toggle Fuzzel application launcher.
+
+set -euo pipefail
+
+"$HOME/.local/bin/fuzzel-toggle" apps --prompt="  " --placeholder="Search applications..." || true

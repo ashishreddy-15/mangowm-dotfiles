@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# One place for every system setting (SUPER+i, like Windows). Each entry opens
+# the existing GUI tool, so there is only this one shortcut to remember.
+
+set -euo pipefail
+
+menu="$HOME/.local/bin/fuzzel-toggle"
+
+# Launch a GUI app detached, or explain how to install it if missing.
+launch() {
+    local pkg="$1"
+    shift
+    if ! command -v "$1" >/dev/null 2>&1; then
+        notify-send -a Settings "Not installed: $1" "Install it with:  sudo pacman -S $pkg"
+        return 0
+    fi
+    setsid -f "$@" >/dev/null 2>&1
+}
+
+power_mode() {
+    local current choice
+    current="$(powerprofilesctl get 2>/dev/null || echo balanced)"
+    choice="$(printf 'Performance\tperformance\nBalanced\tbalanced\nPower saver\tpower-saver\n' \
+        | "$menu" settings-power --dmenu --minimal-lines --only-match --width=28 \
+            --with-nth=1 --accept-nth=2 --prompt="Power mode  " --placeholder="Now: ${current}")" || return 0
+    [[ -z "$choice" ]] && return 0
+    powerprofilesctl set "$choice"
+    notify-send -a Settings -u low "Power mode" "Set to ${choice}"
+}
+
+night_light() {
+    if pgrep -x wlsunset >/dev/null 2>&1; then
+        pkill -x wlsunset
+        notify-send -a Settings -u low "Night light off" ""
+    else
+        # Same temperature for day and night = warm screen right now, until turned off
+        setsid -f wlsunset -t 4500 -T 4501 >/dev/null 2>&1
+        notify-send -a Settings -u low "Night light on" "Warmer colours until you turn it off"
+    fi
+}
+
+night_state="Off"
+pgrep -x wlsunset >/dev/null 2>&1 && night_state="On"
+
+entries="Wi-Fi & network	wifi
+Bluetooth	bluetooth
+Sound	sound
+Displays	displays
+Appearance	appearance
+Power mode	power
+Night light: ${night_state}	night
+Clear clipboard history	clipboard
+Keyboard shortcuts	shortcuts"
+
+choice="$(printf '%s\n' "$entries" \
+    | "$menu" settings --dmenu --minimal-lines --only-match --width=28 \
+        --with-nth=1 --accept-nth=2 --prompt="Settings  " --placeholder="Search settings...")" || exit 0
+
+case "$choice" in
+    wifi)       launch network-manager-applet nm-connection-editor ;;
+    bluetooth)  launch blueman blueman-manager ;;
+    sound)      launch pavucontrol pavucontrol ;;
+    displays)   launch wdisplays wdisplays ;;
+    appearance) launch nwg-look nwg-look ;;
+    power)      power_mode ;;
+    night)      night_light ;;
+    clipboard)
+        cliphist wipe
+        notify-send -a Settings -u low "Clipboard history cleared" ""
+        ;;
+    shortcuts)  exec "$HOME/.local/bin/keybind-help" ;;
+esac

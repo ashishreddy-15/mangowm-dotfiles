@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Fuzzel-based session power menu for MangoWM.
+
+set -euo pipefail
+
+confirm_action() {
+    local action="$1"
+    local ans
+    ans="$(printf 'No\nYes\n' | "$HOME/.local/bin/fuzzel-toggle" power-confirm --dmenu --minimal-lines --only-match --width=24 --prompt="Confirm ${action}?  " --placeholder="Select...")" || return 1
+    [[ "$ans" == "Yes" ]]
+}
+
+options=$'Lock\nSuspend\nLogout\nReboot\nShutdown'
+choice="$(printf '%s\n' "$options" | "$HOME/.local/bin/fuzzel-toggle" power --dmenu --minimal-lines --only-match --width=24 --prompt="Power  " --placeholder="Select action...")" || exit 0
+[[ -z "$choice" ]] && exit 0
+
+case "$choice" in
+    Lock)
+        swaylock -f
+        ;;
+    Suspend)
+        systemctl suspend
+        ;;
+    Logout)
+        confirm_action "Logout" && mmsg dispatch quit
+        ;;
+    Reboot)
+        confirm_action "Reboot" && systemctl reboot
+        ;;
+    Shutdown)
+        confirm_action "Shutdown" && systemctl poweroff
+        ;;
+esac

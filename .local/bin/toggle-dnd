@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Toggle Mako Do Not Disturb mode (`dnd`), report status for Waybar, and notify when re-enabled.
+
+set -euo pipefail
+
+if [[ "${1:-}" == "--status" ]]; then
+    if makoctl mode 2>/dev/null | grep -qx 'dnd'; then
+        printf '{"text":"󰂛","alt":"dnd","class":"active","tooltip":"Do Not Disturb: On (click to resume notifications)"}\n'
+    else
+        printf '{"text":"","alt":"default","class":"inactive","tooltip":"Notifications enabled"}\n'
+    fi
+    exit 0
+fi
+
+makoctl mode -t dnd >/dev/null
+pkill -RTMIN+8 -x waybar 2>/dev/null || true
+
+if ! makoctl mode | grep -qx 'dnd'; then
+    notify-send -a Notifications -u low "Notifications enabled" "Do Not Disturb turned off"
+fi

@@ -1,0 +1,51 @@
+# Design System Tokens — Neutral Gray
+
+Single source of truth for MangoWM, Waybar, Foot, Fuzzel, Mako, Swaylock, and GTK.
+All surfaces use tonal elevation (zero blur, zero drop shadows) paired with `1px`/`2px` hairline borders and a uniform `4px` spatial grid.
+
+## Color Palette
+
+Neutral greys (no colour tint); colour is reserved for the semantic state tokens below.
+The accent is light grey, but menu search matches are white and the screenshot pen uses `state_danger`.
+
+| Token            | `#RRGGBB` | `0xRRGGBBAA` (Mango) | `RRGGBBAA` (Fuzzel/Swaylock) | Role                                      |
+| ---------------- | --------- | -------------------- | ---------------------------- | ----------------------------------------- |
+| `bg_canvas`      | `#161616` | `0x161616ff`         | `161616ff`                   | Root backdrop, terminal bg, lockscreen bg |
+| `bg_surface`     | `#1c1c1c` | `0x1c1c1cff`         | `1c1c1cff`                   | Bar, launcher, notification, tooltip bg   |
+| `bg_elevated`    | `#2e2e2e` | `0x2e2e2eff`         | `2e2e2eff`                   | Active pills, hover states, selection bg  |
+| `bg_subtle`      | `#333333` | `0x333333ff`         | `333333ff`                   | Hairline borders, terminal selection bg   |
+| `border_subtle`  | `#333333` | `0x333333ff`         | `333333ff`                   | Unfocused window / UI hairline border     |
+| `border_muted`   | `#474747` | `0x474747ff`         | `474747ff`                   | Floating overlay borders (Fuzzel, Mako, tooltips, active pill), idle lock ring |
+| `border_focus`   | `#c6c6c6` | `0xc6c6c6ff`         | `c6c6c6ff`                   | Focused window border                     |
+| `text_primary`   | `#f0f0f0` | `0xf0f0f0ff`         | `f0f0f0ff`                   | Primary text (WCAG AAA on `bg_surface`)   |
+| `text_secondary` | `#a8a8a8` | `0xa8a8a8ff`         | `a8a8a8ff`                   | Window titles, inactive tabs, sublabels   |
+| `text_muted`     | `#6f6f6f` | `0x6f6f6fff`         | `6f6f6fff`                   | Placeholders, counters, muted status      |
+| `accent`         | `#c6c6c6` | `0xc6c6c6ff`         | `c6c6c6ff`                   | Active focus cue, prompt, match highlight |
+| `accent_dim`     | `#8d8d8d` | `0x8d8d8dff`         | `8d8d8dff`                   | Secondary accent highlight                |
+
+### Semantic State Tokens (Reserved Strictly for State Changes)
+
+| Token           | `#RRGGBB` | `0xRRGGBBAA` | `RRGGBBAA` | Usage                                         |
+| --------------- | --------- | ------------ | ---------- | --------------------------------------------- |
+| `state_ok`      | `#89aa61` | `0x89aa61ff` | `89aa61ff` | Charging, maximized window, lock verifying    |
+| `state_warn`    | `#d4a054` | `0xd4a054ff` | `d4a054ff` | Battery warning, caps lock active             |
+| `state_danger`  | `#c95d47` | `0xc95d47ff` | `c95d47ff` | Urgent, critical battery, error, disconnected |
+| `state_info`    | `#7393b3` | `0x7393b3ff` | `7393b3ff` | Scratchpad window, lock cleared               |
+| `state_global`  | `#a87ca0` | `0xa87ca0ff` | `a87ca0ff` | Global/sticky window border                   |
+| `state_overlay` | `#5fa38b` | `0x5fa38bff` | `5fa38bff` | Overlay window border                         |
+
+## Typography
+
+- **UI Chrome** (Waybar, Fuzzel, Mako, Swaylock, GTK): `Inter` (`tnum` enabled in Waybar CSS)
+  - Sizes are **whole pixels** (fractional sizes and letter-spacing put glyphs between pixels, which looks blurry):
+    Fuzzel `15px` Medium · Waybar `14px` / 500 · Mako `13px` Medium (hierarchy via weight and colour, never `size="92%"`)
+  - Shell UI uses **grayscale** smoothing (per-program rule in `fontconfig/fonts.conf`); browser/terminal keep RGB subpixel
+- **Terminal / Monospace** (`foot`): `Maple Mono NF` at `11.5pt`
+
+## Spatial & Motion System
+
+- **Grid unit**: `4px` (`6px` window gaps, `12x10` terminal pad, `12,14` toast pad)
+- **Corner radius**: `6px` uniformly across MangoWM, Waybar pills, Fuzzel, Mako (`0px` when single window in MangoWM)
+- **Borders**: `2px` compositor windows (`0px` when single), `1px` UI surfaces
+- **Display scaling**: `1.25` on the 14" `1920x1200` laptop (`eDP-1`, ~162 PPI; 1.5 felt too big), `1.0` on the 27" `2560x1440` (`HDMI-A-1`, ~108 PPI)
+- **Animations**: `200ms` open/move, `180ms` tag switch, `140ms` close (`0.16, 1.0, 0.3, 1.0` ease-out; `0.4, 0.0, 1.0, 1.0` ease-in close)

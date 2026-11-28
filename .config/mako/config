@@ -1,0 +1,79 @@
+# Mako Notification Daemon Configuration
+# Reference: man 5 mako
+# Palette: Neutral Gray (.config/theme/tokens.md)
+
+max-history=15
+sort=-time
+
+# Typography & Surfaces
+# Whole-pixel size; hierarchy via weight/colour, not fractional sizes (crisper)
+font=Inter Medium 13px
+background-color=#1c1c1cff
+text-color=#f0f0f0ff
+border-color=#474747ff
+border-size=1
+border-radius=6
+progress-color=over #2e2e2eff
+format=<span weight="600" color="#f0f0f0">%s</span>\n<span color="#a8a8a8">%b</span>
+
+# Layout & Geometry
+width=340
+height=140
+margin=6
+outer-margin=6,6,0,0
+padding=12,16
+anchor=top-right
+layer=overlay
+max-visible=3
+group-by=app-name
+
+# Icons & Formatting
+icons=1
+max-icon-size=32
+icon-path=/usr/share/icons/Adwaita
+icon-border-radius=4
+markup=1
+actions=1
+history=1
+default-timeout=4500
+
+# Interactions
+on-button-left=invoke-default-action
+on-button-right=dismiss
+on-button-middle=dismiss-all
+
+[grouped]
+format=<span weight="600" color="#f0f0f0">%s</span> <span color="#6f6f6f">(%g)</span>\n<span color="#a8a8a8">%b</span>
+
+[urgency=low]
+text-color=#a8a8a8ff
+border-color=#474747ff
+default-timeout=3000
+
+[urgency=critical]
+border-color=#c95d47ff
+default-timeout=0
+
+# Compact OSD overlay for volume & brightness feedback
+[category=osd]
+anchor=bottom-center
+outer-margin=0,0,28,0
+width=260
+height=64
+padding=10,14
+border-color=#474747ff
+progress-color=over #c6c6c638
+default-timeout=1500
+ignore-timeout=1
+history=0
+icons=0
+group-by=category
+text-alignment=center
+format=<span weight="600" color="#f0f0f0">%s</span>   <span color="#c6c6c6">%b</span>
+
+# Do Not Disturb mode (still lets critical alerts surface)
+[mode=dnd]
+invisible=1
+
+[mode=dnd urgency=critical]
+invisible=0

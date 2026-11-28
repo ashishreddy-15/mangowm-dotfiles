@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Searchable cheat sheet of the shortcuts that matter (SUPER+/).
+# Pick a line to run it. Keep in sync with ~/.config/mango/conf.d/keybinds.conf.
+# Format: description <TAB> keys <TAB> command ("-" = info only, nothing to run)
+
+set -euo pipefail
+
+bin="$HOME/.local/bin"
+
+shortcuts="Open apps	Super + Space	$bin/app-menu
+Terminal	Super + Enter	footclient -N
+Files	Super + E	nautilus -w
+Settings	Super + I	$bin/settings-menu
+Clipboard history	Super + V	$bin/clipboard-menu
+Power menu (lock, log out, restart, shut down)	Super + X	$bin/power-menu
+Lock screen	Super + Esc	swaylock -f
+Close window	Super + Q	mmsg dispatch killclient
+Fullscreen	Super + F	mmsg dispatch togglefullscreen
+Maximize	Super + M	mmsg dispatch togglemaximizescreen
+Float / tile window	Super + T	mmsg dispatch togglefloating
+Overview of all windows	Super + O	mmsg dispatch toggleoverview
+Next window	Super + Tab	mmsg dispatch focusstack,next
+Focus window in a direction	Super + Arrows (or H J K L)	-
+Move window in a direction	Super + Shift + Arrows	-
+Resize window	Super + Ctrl + Arrows	-
+Move or resize with the mouse	Hold Super + drag (left / right button)	-
+Go to workspace	Super + 1 … 9	-
+Send window to workspace	Super + Shift + 1 … 9	-
+Switch workspace by scrolling	Super + scroll wheel	-
+Switch workspace by trackpad	3-finger swipe left / right	-
+Overview by trackpad	3-finger swipe up (down to close)	-
+Focus other monitor	Super + , or .	-
+Send window to other monitor	Super + Shift + , or .	-
+Screenshot of an area	Print	$bin/screenshot region
+Screenshot and annotate	Shift + Print	$bin/screenshot annotate
+Screenshot of whole screen	Super + Print	$bin/screenshot full
+Dismiss notification	Super + Backspace	makoctl dismiss
+Show last notification again	Super + Shift + Backspace	makoctl restore
+Do not disturb on / off	Super + Alt + N	$bin/toggle-dnd
+Brightness of focused monitor	Super + [ or ]	-
+Bring back minimized windows	Super + Shift + N	mmsg dispatch restore_minimized
+Restart the top bar	Super + Shift + B	$HOME/.config/waybar/launch-waybar.sh
+Reload window manager config	Super + Shift + R	mmsg dispatch reload_config"
+
+cmd="$(printf '%s\n' "$shortcuts" \
+    | "$bin/fuzzel-toggle" shortcuts --dmenu --only-match --width=60 --lines=14 \
+        --with-nth='{1}   ·   {2}' --accept-nth=3 \
+        --prompt="Shortcuts  " --placeholder="What do you want to do?")" || exit 0
+
+[[ -z "$cmd" || "$cmd" == "-" ]] && exit 0
+# Word splitting is intended: commands above are simple space-separated words
+# shellcheck disable=SC2086
+setsid -f $cmd >/dev/null 2>&1

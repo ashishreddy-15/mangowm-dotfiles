@@ -1,0 +1,6 @@
+/* Neutral Gray accent overrides (.config/theme/tokens.md) */
+@define-color accent_bg_color #c6c6c6;
+@define-color accent_fg_color #161616;
+@define-color accent_color #c6c6c6;
+@define-color theme_selected_bg_color #c6c6c6;
+@define-color theme_selected_fg_color #161616;

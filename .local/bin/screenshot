@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Screenshot helper backed by grim, slurp, wl-copy, swappy, and notify-send.
+# Every screenshot is saved to ~/Pictures/Screenshots AND copied to the clipboard
+# (like Windows/macOS), so nothing is lost if you copy something else afterwards.
+# Usage: screenshot <region|annotate|full>
+
+set -euo pipefail
+
+screenshot_dir="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
+
+select_region() {
+    slurp -b "#16161688" -c "#c6c6c6ff" -s "#c6c6c618" -w 1
+}
+
+new_file() {
+    mkdir -p "$screenshot_dir"
+    printf '%s/screenshot-%s.png\n' "$screenshot_dir" "$(date +%Y%m%d-%H%M%S)"
+}
+
+save_and_copy() {
+    local file="$1"
+    shift
+    grim "$@" "$file"
+    wl-copy --type image/png < "$file"
+    notify-send -a Screenshot -u low -i "$file" "Screenshot saved" \
+        "Pictures/Screenshots · copied to clipboard"
+}
+
+case "${1:-region}" in
+    region)
+        geom="$(select_region)" || exit 0
+        [[ -z "$geom" ]] && exit 0
+        save_and_copy "$(new_file)" -g "$geom"
+        ;;
+    annotate)
+        geom="$(select_region)" || exit 0
+        [[ -z "$geom" ]] && exit 0
+        grim -g "$geom" - | swappy -f -
+        ;;
+    full)
+        save_and_copy "$(new_file)"
+        ;;
+    *)
+        printf 'Usage: %s <region|annotate|full>\n' "$0" >&2
+        exit 1
+        ;;
+esac

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Interactive clipboard history picker backed by cliphist, fuzzel, and wl-copy.
+# Usage: clipboard-menu [--clear]
+
+set -euo pipefail
+
+if [[ "${1:-}" == "--clear" ]]; then
+    cliphist wipe
+    exit 0
+fi
+
+selection="$(cliphist list | "$HOME/.local/bin/fuzzel-toggle" clipboard --dmenu --only-match --prompt="Clipboard  " --placeholder="Filter clipboard...")" || exit 0
+[[ -z "$selection" ]] && exit 0
+
+cliphist decode <<< "$selection" | wl-copy

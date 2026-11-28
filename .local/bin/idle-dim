@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Smart idle dimming: save current backlight and dim without ever brightening a low screen.
+# Usage: idle-dim <dim|restore>
+
+set -euo pipefail
+
+state_file="${XDG_RUNTIME_DIR:-/tmp}/idle-dim.saved"
+
+case "${1:-}" in
+    dim)
+        brightnessctl max >/dev/null 2>&1 || exit 0
+        pct="$(brightnessctl -m | awk -F, '{gsub(/%/, "", $4); print $4}')"
+        if [[ -z "$pct" ]] || (( pct <= 1 )); then
+            rm -f "$state_file"
+            exit 0
+        fi
+        brightnessctl -q -s
+        : > "$state_file"
+        if (( pct > 20 )); then
+            brightnessctl -q set 20%
+        else
+            target=$(( pct / 2 ))
+            (( target < 1 )) && target=1
+            brightnessctl -q set "${target}%"
+        fi
+        ;;
+    restore)
+        if [[ -f "$state_file" ]]; then
+            brightnessctl -q -r
+            rm -f "$state_file"
+        fi
+        ;;
+    *)
+        printf 'Usage: %s <dim|restore>\n' "$0" >&2
+        exit 1
+        ;;
+esac

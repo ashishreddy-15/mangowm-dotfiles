@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Warn before the battery runs out: a notification at 15%, a sticky critical one at 7%.
+# Sleeps until UPower reports a change (no polling loop). Warnings clear when you plug in.
+# Usage: battery-alert           run as a daemon (autostarted by MangoWM)
+#        battery-alert --check   evaluate once and exit (for testing)
+# Test overrides: BATTERY_DIR (fake sysfs dir), BATTERY_STATE (state file path)
+
+set -euo pipefail
+
+warn_at=15
+critical_at=7
+
+bat="${BATTERY_DIR:-}"
+if [[ -z "$bat" ]]; then
+    for dir in /sys/class/power_supply/BAT*; do
+        [[ -r "$dir/capacity" ]] && { bat="$dir"; break; }
+    done
+fi
+[[ -n "$bat" ]] || exit 0  # desktop without a battery
+
+state_file="${BATTERY_STATE:-${XDG_RUNTIME_DIR:-/tmp}/battery-alert.state}"
+
+check() {
+    local capacity status level="ok" last="ok" last_id=""
+    capacity="$(<"$bat/capacity")"
+    status="$(<"$bat/status")"
+
+    if [[ "$status" == "Discharging" ]]; then
+        if (( capacity <= critical_at )); then
+            level="critical"
+        elif (( capacity <= warn_at )); then
+            level="low"
+        fi
+    fi
+
+    [[ -f "$state_file" ]] && read -r last last_id < "$state_file"
+    [[ "$level" == "$last" ]] && return 0
+
+    # Clear the previous warning before showing a new state
+    [[ -n "$last_id" ]] && makoctl dismiss -n "$last_id" >/dev/null 2>&1 || true
+
+    local id=""
+    case "$level" in
+        low)
+            id="$(notify-send -p -a Battery -u normal -i battery-low \
+                "Battery low" "${capacity}% left. Plug in soon.")"
+            ;;
+        critical)
+            id="$(notify-send -p -a Battery -u critical -i battery-caution \
+                "Battery critically low" "${capacity}% left. Plug in now or save your work.")"
+            ;;
+    esac
+    printf '%s %s\n' "$level" "$id" > "$state_file"
+}
+
+if [[ "${1:-}" == "--check" ]]; then
+    check
+    exit 0
+fi
+
+check
+while read -r _; do
+    check
+done < <(upower --monitor)

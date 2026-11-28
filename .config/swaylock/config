@@ -1,0 +1,42 @@
+# Swaylock Configuration
+# Reference: man 1 swaylock
+# Palette: Neutral Gray (.config/theme/tokens.md)
+
+# Behavior
+daemonize
+ignore-empty-password
+show-failed-attempts
+indicator-caps-lock
+
+# Background (replace `color` with `image=/path/to/wallpaper` + `scaling=fill` for an image)
+color=161616
+
+# Font & indicator geometry
+font=Inter
+font-size=18
+indicator-radius=80
+indicator-thickness=6
+
+# Indicator palette (format: rrggbbaa)
+inside-color=1c1c1cff
+inside-clear-color=1c1c1cff
+inside-ver-color=1c1c1cff
+inside-wrong-color=1c1c1cff
+inside-caps-lock-color=1c1c1cff
+
+ring-color=474747ff
+ring-clear-color=7393b3ff
+ring-ver-color=89aa61ff
+ring-wrong-color=c95d47ff
+ring-caps-lock-color=d4a054ff
+
+line-uses-inside
+key-hl-color=c6c6c6ff
+bs-hl-color=c95d47ff
+separator-color=00000000
+
+text-color=f0f0f0ff
+text-clear-color=7393b3ff
+text-ver-color=89aa61ff
+text-wrong-color=c95d47ff
+text-caps-lock-color=d4a054ff
