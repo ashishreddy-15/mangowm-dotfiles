@@ -71,9 +71,11 @@ group-by=category
 text-alignment=center
 format=<span weight="600" color="#f0f0f0">%s</span>   <span color="#c6c6c6">%b</span>
 
-# Do Not Disturb mode (still lets critical alerts surface)
+# Do Not Disturb mode (still lets critical alerts surface). Each hidden
+# notification updates the bar's missed count (missed-notifications).
 [mode=dnd]
 invisible=1
+on-notify=exec ~/.local/bin/bar-refresh
 
 [mode=dnd urgency=critical]
 invisible=0

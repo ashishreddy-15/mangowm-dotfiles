@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Notifications that arrived while Do Not Disturb was on (mako keeps them hidden).
+#   missed-notifications           menu: "Turn off Do Not Disturb", then each one,
+#                                  newest first (click the bell in the bar)
+#   missed-notifications --count   just the number (used by the bar and toggle-dnd)
+# "Missed" = every notification newer than the id toggle-dnd saved when DND went
+# on, still shown or already in mako's history; volume/brightness popups excluded.
+
+set -euo pipefail
+
+since_file="${XDG_RUNTIME_DIR:-/tmp}/dnd-since-id"
+since=0
+[[ -r $since_file ]] && read -r since <"$since_file"
+[[ $since =~ ^[0-9]+$ ]] || since=0
+
+# One JSON object per missed notification, newest first
+missed() {
+    [[ -r $since_file ]] || return 0
+    { makoctl list -j; makoctl history -j; } 2>/dev/null | jq -c -s --argjson since "$since" '
+        [ .[][] | select(.id > $since and (.category // "") != "osd" and (.app_name // "") != "osd") ]
+        | unique_by(.id) | sort_by(-.id) | .[]'
+}
+
+if [[ ${1:-} == --count ]]; then
+    missed | wc -l
+    exit 0
+fi
+
+# Pango-markup escape; mako bodies may contain their own markup, so tags are stripped first
+esc() { local s; s=$(sed -E 's/<[^>]*>//g' <<<"$1"); s=${s//&/&amp;}; s=${s//</&lt;}; printf '%s' "${s//>/&gt;}"; }
+dim() { printf '<span size="9216" fgcolor="#9a9a9a">%s</span>' "$1"; }
+
+rows=()
+if makoctl mode 2>/dev/null | grep -qx dnd; then
+    rows+=("Turn off Do Not Disturb&#10;$(dim "Show notifications again")"$'\t'"off")
+fi
+while IFS= read -r n; do
+    app=$(jq -r '.app_name // "Notification"' <<<"$n")
+    summary=$(jq -r '.summary // ""' <<<"$n")
+    body=$(jq -r '(.body // "") | gsub("\\s+"; " ") | .[0:90]' <<<"$n")
+    rows+=("$(esc "$summary")&#10;$(dim "$(esc "$app")${body:+ · $(esc "$body")}")"$'\t'"n")
+done < <(missed)
+
+count=$(( ${#rows[@]} ))
+[[ ${rows[0]:-} == *$'\t'off ]] && count=$((count - 1))
+if ((count == 0)); then
+    rows+=("No missed notifications&#10;$(dim "Nothing arrived while Do Not Disturb was on")"$'\t'"none")
+fi
+
+lines=${#rows[@]}; ((lines > 8)) && lines=8
+choice=$(printf '%s\n' "${rows[@]}" | "$HOME/.local/bin/rofi-toggle" missed -dmenu -i -no-custom -eh 2 \
+    -markup-rows -matching normal -display-columns 1 -display-column-separator '\t' \
+    -theme-str "window { width: 560px; } listview { lines: $lines; } element-icon { enabled: false; }" \
+    -theme-str "entry { placeholder: \"$count missed while Do Not Disturb was on\"; }" \
+    -theme-str "textbox-footer { enabled: false; }" | cut -f2) || exit 0
+
+[[ $choice == off ]] && exec "$HOME/.local/bin/toggle-dnd"
+exit 0

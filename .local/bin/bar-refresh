@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Ask the bar's scripts (status pill: bar-status, dots: bar-privacy) to update now.
+# Each running instance waits on its own named pipe in $XDG_RUNTIME_DIR/<name>/<pid>;
+# a line written there wakes it at once. Pipes of instances that no longer run
+# are removed. The write is time-limited so a stale pipe can never hang the caller.
+
+for pipe in "${XDG_RUNTIME_DIR:-/tmp}"/bar-status/* "${XDG_RUNTIME_DIR:-/tmp}"/bar-privacy/*; do
+    [[ -p $pipe ]] || continue
+    if kill -0 "${pipe##*/}" 2>/dev/null; then
+        timeout 1 bash -c 'echo refresh >"$1"' _ "$pipe" 2>/dev/null
+    else
+        rm -f "$pipe"
+    fi
+done
+exit 0

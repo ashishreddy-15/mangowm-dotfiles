@@ -15,9 +15,4 @@ else
 fi
 
 setsid -f "$HOME/.local/bin/idle-daemon" >/dev/null 2>&1
-# Refresh the bar's status pill now: write to each running bar-status pipe
-# (skipping pipes left behind by an instance that no longer runs).
-for pipe in "${XDG_RUNTIME_DIR:-/tmp}"/bar-status/*; do
-    [[ -p $pipe ]] || continue
-    if kill -0 "${pipe##*/}" 2>/dev/null; then echo >"$pipe"; else rm -f "$pipe"; fi
-done
+"$HOME/.local/bin/bar-refresh"   # update the bar now

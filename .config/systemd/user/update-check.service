@@ -1,0 +1,9 @@
+[Unit]
+Description=Count available system updates for the bar
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/update-check
+Nice=19
+IOSchedulingClass=idle

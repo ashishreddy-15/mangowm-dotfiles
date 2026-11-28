@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Count available system updates for the bar (a package box and the count in the status pill).
+# Runs from update-check.timer (shortly after login, then every 4 hours) and after
+# an upgrade started from the bar. `checkupdates` syncs a temporary copy of the
+# package database, never the real one, so this needs no sudo and is always safe.
+
+set -uo pipefail
+
+out="${XDG_CACHE_HOME:-$HOME/.cache}/mangowm/updates"
+mkdir -p "${out%/*}"
+
+list=$(checkupdates 2>/dev/null)
+rc=$?                                    # 0 = updates, 2 = none, anything else = error
+if ((rc == 0 || rc == 2)); then
+    n=0
+    [[ -n $list ]] && n=$(grep -c . <<<"$list")
+    echo "$n" >"$out.tmp" && mv "$out.tmp" "$out"
+fi                                       # offline or mirror error: keep the last count
+"$HOME/.local/bin/bar-refresh"

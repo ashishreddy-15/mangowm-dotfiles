@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# What a click on the bar's status pill does: the action for what it shows.
+#   Do Not Disturb on      -> the missed notifications (missed-notifications;
+#                             its first row turns Do Not Disturb off)
+#   updates available      -> a terminal running the upgrade (`pug`), then a fresh count
+#   both                   -> a small menu to choose
+#   neither                -> the Settings menu
+
+set -uo pipefail
+
+bin="$HOME/.local/bin"
+updates=0
+read -r updates <"${XDG_CACHE_HOME:-$HOME/.cache}/mangowm/updates" 2>/dev/null
+[[ $updates =~ ^[0-9]+$ ]] || updates=0
+dnd=0
+makoctl mode 2>/dev/null | grep -qx dnd && dnd=1
+
+upgrade() {
+    # Floating "System update" window (see rules.conf); `pug` is the zsh alias
+    # for a full upgrade. The count refreshes when it ends.
+    exec footclient -N -T "System update" zsh -ic \
+        'pug; ~/.local/bin/update-check; print; read -sk "?Done. Press any key to close."'
+}
+
+if ((dnd && updates > 0)); then
+    missed=$("$bin/missed-notifications" --count 2>/dev/null || echo 0)
+    dim() { printf '<span size="9216" fgcolor="#9a9a9a">%s</span>' "$1"; }
+    s=s; ((updates == 1)) && s=""
+    choice=$(printf '%s\n' \
+        "Missed notifications&#10;$(dim "$missed arrived while Do Not Disturb was on")"$'\t'"missed" \
+        "Install updates&#10;$(dim "$updates package$s can be updated")"$'\t'"upgrade" \
+        | "$bin/rofi-toggle" status -dmenu -i -no-custom -eh 2 -markup-rows -matching normal \
+            -display-columns 1 -display-column-separator '\t' \
+            -theme-str 'window { width: 420px; } listview { lines: 2; } element-icon { enabled: false; }' \
+            -theme-str 'entry { placeholder: "Status"; }' \
+            -theme-str 'textbox-footer { enabled: false; }' | cut -f2) || exit 0
+    case $choice in
+        missed)  exec "$bin/missed-notifications" ;;
+        upgrade) upgrade ;;
+    esac
+elif ((dnd)); then
+    exec "$bin/missed-notifications"
+elif ((updates > 0)); then
+    upgrade
+else
+    exec "$bin/settings-menu"
+fi

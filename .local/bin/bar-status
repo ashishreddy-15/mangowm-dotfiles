@@ -3,7 +3,8 @@
 # prints empty text otherwise so Waybar hides the pill completely.
 #
 # Triggers: high CPU temperature, low disk space, offline (no Wi-Fi/Ethernet),
-#           Bluetooth device connected, Awake mode on, Do Not Disturb on.
+#           Bluetooth device connected, Awake mode on, Do Not Disturb on (with the
+#           number of notifications missed meanwhile), system updates available (box).
 #
 # Runs once for as long as Waybar does (custom/status, no interval) and is built to
 # cost next to nothing while idle:
@@ -70,8 +71,16 @@ check_disk() {
     done
 }
 
-dnd=0
-check_dnd() { dnd=0; makoctl mode 2>/dev/null | grep -qx dnd && dnd=1; }
+dnd=0 missed=0
+check_dnd() {
+    dnd=0 missed=0
+    makoctl mode 2>/dev/null | grep -qx dnd || return 0
+    dnd=1
+    missed=$("$HOME/.local/bin/missed-notifications" --count 2>/dev/null) || missed=0
+}
+
+# Written by update-check (a systemd timer, every few hours)
+updates_file="${XDG_CACHE_HOME:-$HOME/.cache}/mangowm/updates"
 
 bt_key="" bt_names=""
 last="" tick=0
@@ -117,7 +126,21 @@ while kill -0 "$waybar_pid" 2>/dev/null; do
     if [[ -e $runtime/awake-mode ]]; then
         icons+=($'\U000F0176'); tips+=("Awake mode on: screen won't dim or lock (Super+Alt+A to turn off)")
     fi
-    if ((dnd)); then icons+=($'\U000F009B'); tips+=("Do Not Disturb on (Super+Alt+N to turn off)"); fi
+    if ((dnd)); then
+        if ((missed > 0)); then
+            icons+=($'\U000F009B'" $missed"); tips+=("Do Not Disturb on · $missed missed (click to see them)")
+        else
+            icons+=($'\U000F009B'); tips+=("Do Not Disturb on (Super+Alt+N to turn off)")
+        fi
+    fi
+
+    updates=0
+    [[ -r $updates_file ]] && read -r updates <"$updates_file"
+    if [[ $updates =~ ^[0-9]+$ ]] && ((updates > 0)); then
+        plural=s; ((updates == 1)) && plural=""      # (no $(…): that would fork every tick)
+        # Package box: a clock-arrow "update" glyph read as history / missed notifications
+        icons+=($'\U000F03D7'" $updates"); tips+=("$updates update$plural available (click to install)")
+    fi
 
     if ((${#icons[@]} == 0)); then
         out='{"text":"","class":"idle"}'
