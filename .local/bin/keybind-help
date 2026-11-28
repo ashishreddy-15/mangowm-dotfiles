@@ -43,10 +43,12 @@ Bring back minimized windows	Super + Shift + N	mmsg dispatch restore_minimized
 Restart the top bar	Super + Shift + B	$HOME/.config/waybar/launch-waybar.sh
 Reload window manager config	Super + Shift + R	mmsg dispatch reload_config"
 
-cmd="$(printf '%s\n' "$shortcuts" \
-    | "$bin/fuzzel-toggle" shortcuts --dmenu --only-match --width=60 --lines=14 \
-        --with-nth='{1}   ·   {2}' --accept-nth=3 \
-        --prompt="󰍉  " --placeholder="Search shortcuts: what do you want to do?")" || exit 0
+# Show "description   ·   keys"; rofi returns the row number, which picks the command
+row="$(printf '%s\n' "$shortcuts" | awk -F '\t' '{print $1 "   ·   " $2}' \
+    | "$bin/rofi-toggle" shortcuts -dmenu -i -no-custom -format i \
+        -theme-str 'window { width: 760px; } listview { lines: 14; } element-icon { enabled: false; } entry { placeholder: "Search shortcuts: what do you want to do?"; }')" || exit 0
+[[ -z "$row" ]] && exit 0
+cmd="$(printf '%s\n' "$shortcuts" | sed -n "$((row + 1))p" | cut -f3)"
 
 [[ -z "$cmd" || "$cmd" == "-" ]] && exit 0
 # Word splitting is intended: commands above are simple space-separated words

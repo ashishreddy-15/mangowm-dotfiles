@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Interactive clipboard history picker backed by cliphist, fuzzel, and wl-copy.
+# Interactive clipboard history picker backed by cliphist, rofi, and wl-copy.
 # Usage: clipboard-menu [--clear]
 
 set -euo pipefail
@@ -9,7 +9,10 @@ if [[ "${1:-}" == "--clear" ]]; then
     exit 0
 fi
 
-selection="$(cliphist list | "$HOME/.local/bin/fuzzel-toggle" clipboard --dmenu --only-match --prompt="󰍉  " --placeholder="Search clipboard history")" || exit 0
+# cliphist lines are "<id>\t<preview>": show only the preview, return the whole line
+selection="$(cliphist list | "$HOME/.local/bin/rofi-toggle" clipboard -dmenu -i -no-custom \
+    -display-columns 2 -display-column-separator '\t' \
+    -theme-str 'entry { placeholder: "Search clipboard history"; } element-icon { enabled: false; }')" || exit 0
 [[ -z "$selection" ]] && exit 0
 
 cliphist decode <<< "$selection" | wl-copy

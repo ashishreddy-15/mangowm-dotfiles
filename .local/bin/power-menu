@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Fuzzel-based session power menu for MangoWM (SUPER+x).
+# Rofi-based session power menu for MangoWM (SUPER+x).
 
 set -euo pipefail
 
-menu="$HOME/.local/bin/fuzzel-toggle"
+menu="$HOME/.local/bin/rofi-toggle"
 icons="$HOME/.local/share/icons/mango-menu"
-search="󰍉  "
+
+# Compact menu: <width>, <rows>, <placeholder>
+small() { printf 'window { width: %s; } listview { lines: %s; } entry { placeholder: "%s"; }' "$1" "$2" "$3"; }
 
 # item <label> <icon-name>  (Rofi extended dmenu protocol: label\0icon\x1f<path>)
 item() { printf '%s\0icon\x1f%s/%s.svg\n' "$1" "$icons" "$2"; }
@@ -14,8 +16,8 @@ item() { printf '%s\0icon\x1f%s/%s.svg\n' "$1" "$icons" "$2"; }
 confirm_action() {
     local action="$1" icon="$2" ans
     ans="$({ item "Cancel" no; item "$action" "$icon"; } \
-        | "$menu" power-confirm --dmenu --minimal-lines --only-match --width=26 \
-            --prompt="$search" --placeholder="${action}?")" || return 1
+        | "$menu" power-confirm -dmenu -i -no-custom \
+            -theme-str "$(small 380px 2 "${action}?")")" || return 1
     [[ "$ans" == "$action" ]]
 }
 
@@ -25,8 +27,8 @@ choice="$({
     item "Log out" logout
     item "Restart" reboot
     item "Shut down" shutdown
-} | "$menu" power --dmenu --minimal-lines --only-match --width=26 \
-        --prompt="$search" --placeholder="Power")" || exit 0
+} | "$menu" power -dmenu -i -no-custom \
+        -theme-str "$(small 380px 5 "Power")")" || exit 0
 [[ -z "$choice" ]] && exit 0
 
 case "$choice" in

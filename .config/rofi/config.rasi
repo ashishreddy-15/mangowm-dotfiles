@@ -1,0 +1,145 @@
+/*
+ * Rofi: app launcher and every menu (Super+Space / I / X / V / /)
+ * Spotlight/Raycast-style: search field on top with a hairline divider, one flat
+ * list below, app icons, a soft selection pill, no lines between rows.
+ * Palette: Neutral Gray (../theme/tokens.md). Reference: man rofi-theme
+ */
+
+configuration {
+    modi: "drun";
+    show-icons: true;
+    icon-theme: "Adwaita";
+    terminal: "footclient -N";
+    drun-display-format: "{name}";
+    matching: "fuzzy";
+    sort: true;
+    sorting-method: "fzf";
+    case-sensitive: false;
+    /* Fixed 96 DPI: font sizes are exact pixels (auto-DPI would scale by panel PPI) */
+    dpi: 96;
+    hover-select: true;
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
+    kb-cancel: "Escape,Control+g,Control+bracketleft";
+}
+
+/* Start from an empty theme: rofi's built-in default (dark teal text and
+   separators) otherwise leaks into anything this file doesn't restyle. */
+@theme "/dev/null"
+
+* {
+    bg:      #1c1c1c;
+    fg:      #f0f0f0;
+    dim:     #a8a8a8;
+    muted:   #6f6f6f;
+    sel:     #2e2e2e;
+    hair:    #333333;
+    edge:    #474747;
+    accent:  #c6c6c6;
+    accent-dim: #8d8d8d;
+
+    background-color: transparent;
+    text-color: @fg;
+    border: 0;
+    border-color: @hair;
+    /* 10.5pt at 96 DPI = 14px Medium: identical to the bar (measured: same
+       glyph size and ink). 15px rounds Inter's x-height badly and looks blocky. */
+    font: "Inter Medium 10.5";
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 720px;
+    padding: 0;
+    background-color: @bg;
+    border: 1px solid;
+    border-color: @edge;
+    border-radius: 12px;
+}
+
+mainbox {
+    children: [ inputbar, message, listview ];
+    spacing: 0;
+}
+
+/* Search field: its own row, separated from the results by one hairline */
+inputbar {
+    children: [ textbox-search, entry ];
+    spacing: 12px;
+    padding: 16px 18px;
+    border: 0 0 1px 0;
+    border-color: @hair;
+}
+
+textbox-search {
+    expand: false;
+    str: "󰍉";
+    font: "Maple Mono NF 17";
+    text-color: @accent;
+    vertical-align: 0.5;
+}
+
+entry {
+    placeholder: "Search";
+    text-color: @fg;
+    placeholder-color: @accent-dim;
+    cursor: text;
+    vertical-align: 0.5;
+}
+
+message {
+    padding: 10px 18px 0;
+    border: 0;
+}
+
+textbox {
+    text-color: @dim;
+}
+
+/* Results: 8 rows, spacing + selection pill instead of divider lines */
+listview {
+    lines: 8;
+    columns: 1;
+    fixed-height: true;
+    scrollbar: false;
+    border: 0;
+    padding: 8px;
+    spacing: 2px;
+}
+
+element {
+    children: [ element-icon, element-text ];
+    spacing: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+element normal.normal,
+element alternate.normal,
+element normal.active,
+element alternate.active {
+    background-color: transparent;
+    text-color: @fg;
+}
+
+element selected.normal,
+element selected.active {
+    background-color: @sel;
+    text-color: @fg;
+}
+
+element-icon {
+    size: 24px;
+    vertical-align: 0.5;
+    cursor: inherit;
+}
+
+element-text {
+    vertical-align: 0.5;
+    text-color: inherit;
+    /* No bold on matched letters: mixed weights inside one word look messy */
+    highlight: none;
+    cursor: inherit;
+}

@@ -4,9 +4,14 @@
 
 set -euo pipefail
 
-menu="$HOME/.local/bin/fuzzel-toggle"
+menu="$HOME/.local/bin/rofi-toggle"
 icons="$HOME/.local/share/icons/mango-menu"
-search="󰍉  "
+
+# Compact menu: <width>, <rows>, <placeholder>
+small() { printf 'window { width: %s; } listview { lines: %s; } entry { placeholder: "%s"; }' "$1" "$2" "$3"; }
+
+# Show column 1 (label); rofi prints the whole "label<TAB>id" line, so keep only the id
+pick() { "$menu" "$@" -dmenu -i -no-custom -display-columns 1 -display-column-separator '\t' | cut -f2; }
 
 # item <label> <id> <icon-name>  (label shown, id returned; Rofi icon protocol)
 item() { printf '%s\t%s\0icon\x1f%s/%s.svg\n' "$1" "$2" "$icons" "$3"; }
@@ -29,8 +34,7 @@ power_mode() {
         item "Performance" performance power-mode
         item "Balanced" balanced power-mode
         item "Power saver" power-saver power-mode
-    } | "$menu" settings-power --dmenu --minimal-lines --only-match --width=28 \
-            --with-nth=1 --accept-nth=2 --prompt="$search" --placeholder="Power mode (now: ${current})")" || return 0
+    } | pick settings-power -theme-str "$(small 400px 3 "Power mode (now: ${current})")")" || return 0
     [[ -z "$choice" ]] && return 0
     powerprofilesctl set "$choice"
     notify-send -a Settings -u low "Power mode" "Set to ${choice}"
@@ -63,8 +67,7 @@ choice="$({
     item "Awake mode: ${awake_state}" awake night
     item "Clear clipboard history" clipboard clear
     item "Keyboard shortcuts" shortcuts keyboard
-} | "$menu" settings --dmenu --minimal-lines --only-match --width=28 \
-        --with-nth=1 --accept-nth=2 --prompt="$search" --placeholder="Search settings")" || exit 0
+} | pick settings -theme-str "$(small 400px 10 "Search settings")")" || exit 0
 
 case "$choice" in
     wifi)       launch network-manager-applet nm-connection-editor ;;

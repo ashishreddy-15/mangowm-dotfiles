@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Toggle Fuzzel application launcher.
+# Toggle the Rofi application launcher (SUPER+Space).
 
 set -euo pipefail
 
-"$HOME/.local/bin/fuzzel-toggle" apps --prompt="󰍉  " --placeholder="Search apps" || true
+"$HOME/.local/bin/rofi-toggle" apps -show drun \
+    -theme-str 'entry { placeholder: "Search apps"; }' || true

@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
-# Toggle or seamlessly switch between Fuzzel menu modes.
-# Usage: fuzzel-toggle <mode> [fuzzel-args...]
+# Toggle or seamlessly switch between Rofi menus: pressing a menu's shortcut
+# again closes it; pressing another menu's shortcut swaps to that menu.
+# Usage: rofi-toggle <mode> [rofi-args...]
 
 set -euo pipefail
 
 mode="$1"
 shift
 
-mode_file="${XDG_RUNTIME_DIR:-/tmp}/fuzzel-menu.mode"
+mode_file="${XDG_RUNTIME_DIR:-/tmp}/rofi-menu.mode"
 
-if pgrep -x fuzzel >/dev/null 2>&1; then
+if pgrep -x rofi >/dev/null 2>&1; then
     active_mode=""
     if [[ -f "$mode_file" ]]; then
         IFS=: read -r active_mode _ < "$mode_file" || true
     fi
-    pkill -x fuzzel 2>/dev/null || true
-    while pgrep -x fuzzel >/dev/null 2>&1; do
+    pkill -x rofi 2>/dev/null || true
+    while pgrep -x rofi >/dev/null 2>&1; do
         sleep 0.02
     done
     if [[ "$active_mode" == "$mode" ]]; then
@@ -27,4 +28,4 @@ fi
 printf '%s:%s\n' "$mode" "$$" > "$mode_file"
 trap '[[ -f "$mode_file" ]] && grep -qxF "${mode}:$$" "$mode_file" && rm -f "$mode_file"' EXIT
 
-fuzzel "$@"
+rofi "$@"
