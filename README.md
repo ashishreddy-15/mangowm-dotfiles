@@ -11,10 +11,10 @@ searched with `Super + /`. These are plain, hand-written configs, linked into `~
 | Part | Tool | Highlights |
 |---|---|---|
 | Window manager | mango | Tiling with gaps, focus follows mouse, trackpad gestures, soft shadows only on floating windows |
-| Bar | waybar | One floating pill that fits its contents: workspaces · date and time · privacy dots · status · battery · tray; slightly smaller on external monitors |
+| Bar | waybar | Transparent and full width, in two fixed groups: workspaces on the left; privacy, status, tray, battery and the date and time on the right, clock at the very edge. No pills; the active workspace sits in blue square brackets. On the external monitor the zones sit in a centred 30 cm column, the same reach as the laptop |
 | Privacy dots | `bar-privacy` | Amber dot while an app uses the microphone, green while the camera is on, red while recording the screen (click to stop); event-driven, no idle cost |
 | Screen recording | `screen-record` (wf-recorder) | `Super + Alt + R`, drag a region; again (or click the red dot) to stop. GPU-encoded MP4 in `~/Videos/Recordings` |
-| Status pill | `bar-status` | Hidden until something needs attention: hot CPU, low disk, offline, Bluetooth connected, Awake mode, Do Not Disturb (with how many notifications you missed), updates available. Click it to see the missed notifications or install the updates |
+| Status | `bar-status` | Plain glyphs, hidden until something needs attention (warnings in amber first): hot CPU, low disk, offline, Bluetooth connected, Awake mode, Do Not Disturb (with how many notifications you missed), updates available. Click to see the missed notifications or install the updates |
 | Updates | `update-check` + systemd timer | Counts available updates every 4 hours with `checkupdates` (never touches the real package database) |
 | Menus | rofi | Raycast-style apps menu (icon, name, description), a settings menu that shows live status, power, clipboard and shortcut menus; press the same key again to close |
 | Notifications | mako | Top-right; the volume and brightness popup sits under the bar |

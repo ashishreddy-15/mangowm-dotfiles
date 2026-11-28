@@ -1,12 +1,18 @@
 /*
- * Waybar Stylesheet — Neutral Gray
+ * Waybar Stylesheet — Neutral Gray, transparent bar
  * Palette & typography tokens: ../.config/theme/tokens.md
+ *
+ * No background, borders or pills: the bar's text sits on the desktop (#161616)
+ * in the strip above the windows, like macOS 26's transparent menu bar. Shapes
+ * appear only on hover (a faint flat highlight with the windows' 6 px corners).
+ * Two fixed groups (modules.jsonc): workspaces left, status + clock right; on an
+ * external monitor they sit in a centred 30 cm column, the same reach as the laptop.
  */
 
 * {
     /* Inter for text; icons from a "Propo" Nerd Font, whose icons take their real
        width (Maple Mono NF fits each 12 px icon in an 8 px cell, so icons spill
-       4 px to the right and the status pill's spacing looks uneven). */
+       4 px to the right and spacing looks uneven). */
     font-family: "Inter", "Symbols Nerd Font", "MesloLGS Nerd Font Propo", "Maple Mono NF", sans-serif;
     /* Whole-pixel size + no letter-spacing keeps glyphs on the pixel grid (crisper) */
     font-size: 14px;
@@ -15,20 +21,17 @@
     min-height: 0;
 }
 
-/* The bar window spans the screen but is invisible; the center box is the pill,
-   so the pill is only as wide as its contents and always centered. */
 window#waybar,
 window#waybar > box {
     background-color: transparent;
     color: #f0f0f0;
 }
 
-.modules-center {
-    /* Same as the terminal and desktop (bg_canvas), so the bar blends with windows */
-    background-color: #161616;
-    border: 1px solid #333333;
-    border-radius: 10px;
-    padding: 0 6px;
+/* Centre the text in the whole strip above the windows, not just in the bar:
+   windows start 6 px below the bar, so the content moves down by 6 px of
+   padding (the bar's area still reaches the screen edge for the pointer). */
+window#waybar > box {
+    padding-top: 6px;
 }
 
 window#waybar.hidden {
@@ -36,7 +39,30 @@ window#waybar.hidden {
 }
 
 /* ==========================================================================
- * Base Controls & Tooltips
+ * Zones: 6 px from the screen edge, the same as the gap around windows, so a
+ * hovered item's edge lines up with the window edges below.
+ * ========================================================================== */
+.modules-left {
+    margin-left: 6px;
+}
+
+.modules-right {
+    margin-right: 6px;
+}
+
+/* External monitor (2560 px, 27"): zones 640 px in from each edge, a 1280 px =
+   30 cm column like the laptop's full width. Another monitor size needs its own
+   value: (screen width - 30 cm in px) / 2. */
+window#waybar.external .modules-left {
+    margin-left: 640px;
+}
+
+window#waybar.external .modules-right {
+    margin-right: 640px;
+}
+
+/* ==========================================================================
+ * Base controls & tooltips
  * ========================================================================== */
 button {
     box-shadow: none;
@@ -47,8 +73,7 @@ button {
 }
 
 button:hover {
-    background-color: #2e2e2e;
-    color: #f0f0f0;
+    background-color: rgba(255, 255, 255, 0.06);
 }
 
 tooltip {
@@ -63,96 +88,78 @@ tooltip label {
 }
 
 /* ==========================================================================
- * Left: Workspaces
+ * Left: workspaces. The active number sits in square brackets drawn in the
+ * focus accent (state_info blue #7393b3: "you are here", like macOS/Windows
+ * selection blue; it doesn't clash with amber/green/red, which mean status).
+ * GTK can't insert "[" text, so each bracket is three 2 px lines: a bar plus a
+ * short tick at the top and bottom. Others are dim; empty ones are hidden.
  * ========================================================================== */
-#workspaces {
-    margin: 0 4px 0 2px;
-}
-
 #workspaces button {
-    padding: 0 8px;
-    margin: 4px 2px;
-    border: 1px solid transparent;
+    /* Tight padding so the brackets hug the number like a typed "[2]"; the same
+       on every button, so numbers don't shift when the active one changes */
+    padding: 0 4px;
+    margin: 3px 3px;
     border-radius: 6px;
-    background-color: transparent;
-    color: #a8a8a8;
+    color: #6f6f6f;
 }
 
 #workspaces button:hover {
-    background-color: #2e2e2e;
     color: #f0f0f0;
 }
 
 #workspaces button.active {
-    background-color: #2e2e2e;
-    border: 1px solid #474747;
-    color: #c6c6c6;
+    color: #f0f0f0;
+    font-weight: 600;
+    border-radius: 0;
+    background-color: transparent;
+    background-image:
+        linear-gradient(#7393b3, #7393b3), linear-gradient(#7393b3, #7393b3), linear-gradient(#7393b3, #7393b3),
+        linear-gradient(#7393b3, #7393b3), linear-gradient(#7393b3, #7393b3), linear-gradient(#7393b3, #7393b3);
+    background-size: 2px 100%, 5px 2px, 5px 2px, 2px 100%, 5px 2px, 5px 2px;
+    background-position: left center, left top, left bottom, right center, right top, right bottom;
+    background-repeat: no-repeat;
 }
 
 #workspaces button.urgent {
-    background-color: rgba(201, 93, 71, 0.18);
-    color: #c95d47;
-}
-
-#workspaces button.empty {
-    color: #6f6f6f;
+    color: #d4a054;
 }
 
 #workspaces button.overview {
-    background-color: #2e2e2e;
     color: #c6c6c6;
-    padding: 0 10px;
 }
 
 /* ==========================================================================
- * Center: Clock
+ * Clock, at the right edge (hover shows the month)
  * ========================================================================== */
 #clock {
     padding: 0 10px;
-    /* Extra room on both sides separates workspaces | time | status */
-    margin: 4px 14px;
+    margin: 2px 0;
     border-radius: 6px;
     color: #f0f0f0;
 }
 
 #clock:hover {
-    background-color: #2e2e2e;
+    background-color: rgba(255, 255, 255, 0.06);
 }
 
 /* ==========================================================================
- * Right: System Status Modules (Neutral by Default, Semantic on State)
+ * Right: privacy, status, battery, tray. Plain glyphs, no backgrounds; colour
+ * only for state (bar-status colours each glyph by kind).
  * ========================================================================== */
+#custom-privacy,
+#custom-status,
 #battery,
 #tray {
-    padding: 0 9px;
-    margin: 4px 1px;
+    padding: 0 8px;
+    margin: 2px 0;
     border-radius: 6px;
-    background-color: transparent;
     color: #f0f0f0;
 }
 
+#custom-privacy:hover,
+#custom-status:hover,
 #battery:hover {
-    background-color: #2e2e2e;
-}
-
-/* Status pill: only visible while something needs attention */
-#custom-status {
-    padding: 0 12px;
-    margin: 4px 4px;
-    border-radius: 999px;
-    background-color: #2e2e2e;
-    border: 1px solid #474747;
-    color: #c6c6c6;
-}
-
-#custom-status:hover {
-    color: #f0f0f0;
-}
-
-#custom-status.warn {
-    background-color: rgba(212, 160, 84, 0.16);
-    border-color: rgba(212, 160, 84, 0.4);
-    color: #d4a054;
+    background-color: rgba(255, 255, 255, 0.06);
 }
 
 #battery.charging,
@@ -165,7 +172,6 @@ tooltip label {
 }
 
 #battery.critical:not(.charging) {
-    background-color: rgba(201, 93, 71, 0.15);
     color: #c95d47;
 }
 
@@ -175,26 +181,16 @@ tooltip label {
 
 #tray > .needs-attention {
     -gtk-icon-effect: highlight;
-    background-color: rgba(201, 93, 71, 0.2);
 }
 
 /* ==========================================================================
- * Privacy dots (hidden unless active)
- * ========================================================================== */
-#custom-privacy {
-    /* Bar-size text for the recording timer; bar-privacy makes the dots themselves smaller */
-    padding: 0 8px;
-    margin: 4px 2px;
-    border-radius: 6px;
-}
-
-/* ==========================================================================
- * Motion: smooth hover colours; pills fade in when they appear
+ * Motion: smooth hover colours; status and privacy glyphs fade in
  * ========================================================================== */
 #workspaces button,
 #clock,
 #battery,
-#custom-status {
+#custom-status,
+#custom-privacy {
     transition: background-color 160ms ease-out, color 160ms ease-out;
 }
 
@@ -210,17 +206,22 @@ tooltip label {
 }
 
 /* ==========================================================================
- * External monitors: compact pill (bigger pixels, so smaller text/height)
+ * External monitors: 13 px text, 28 px bar (bigger pixels)
  * ========================================================================== */
+window#waybar.external #workspaces button {
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+
 window#waybar.external * {
     font-size: 13px;
 }
 
-window#waybar.external #workspaces button,
 window#waybar.external #clock,
+window#waybar.external #custom-privacy,
+window#waybar.external #custom-status,
 window#waybar.external #battery,
-window#waybar.external #tray,
-window#waybar.external #custom-status {
-    margin-top: 3px;
-    margin-bottom: 3px;
+window#waybar.external #tray {
+    margin-top: 1px;
+    margin-bottom: 1px;
 }

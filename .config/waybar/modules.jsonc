@@ -4,18 +4,22 @@
 {
     "layer": "top",
     "position": "top",
-    "margin-top": 6,
+    // Flush with the top edge: flinging the pointer up always lands on the bar
     "spacing": 4,
 
-    // Everything sits in the center box, which style.css draws as the pill, so the
-    // pill is exactly as wide as what's in it (no fixed width, no empty gaps).
-    "modules-center": [
-        "mango/workspaces",
-        "clock",
+    // Two groups, like macOS and Windows: where you go on the left (workspaces),
+    // what you check on the right (status, battery, clock). The clock sits at the
+    // very edge and never moves; status glyphs grow leftward from the battery.
+    // One open middle reads as margin; three spread groups read as islands.
+    "modules-left": [
+        "mango/workspaces"
+    ],
+    "modules-right": [
         "custom/privacy",
         "custom/status",
+        "tray",
         "battery",
-        "tray"
+        "clock"
     ],
 
     // MangoWM tags (workspaces, showing only occupied or active tags)
@@ -51,8 +55,8 @@
         }
     },
 
-    // Privacy dots: amber = microphone, green = camera, red = screen recording
-    // (screen-record; click to stop it).
+    // Privacy glyphs: amber microphone, green camera, red dot + timer while
+    // screen-record records (click to stop it).
     // Hidden when nothing is in use; hover for which apps. Event-driven (bar-privacy).
     "custom/privacy": {
         "exec": "~/.local/bin/bar-privacy",
@@ -61,8 +65,8 @@
         "on-click": "~/.local/bin/screen-record stop"
     },
 
-    // Status pill: hidden unless something needs attention (hot CPU, low disk,
-    // offline, Bluetooth connected, Awake mode, Do Not Disturb). Hover for details.
+    // Status glyphs: hidden unless something needs attention (hot CPU, low disk,
+    // offline, updates, Do Not Disturb + missed count; then Bluetooth, Awake mode).
     // toggle-dnd / toggle-awake refresh it instantly (via its pipe in $XDG_RUNTIME_DIR/bar-status/).
     "custom/status": {
         "exec": "~/.local/bin/bar-status",

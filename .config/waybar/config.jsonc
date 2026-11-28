@@ -1,20 +1,24 @@
 // -*- mode: jsonc -*-
-// Waybar Configuration for MangoWM: one floating pill per monitor that fits its
-// contents and stays centered, growing when the status pill or tray icons appear:
-//   ( 1 2   Sat 28 Nov  15:19   [status]  79%  tray )
-// Apps, settings and power live in the centered menus (Super+Space / I / X).
-// Modules are shared (modules.jsonc); only height and text size differ per monitor,
-// because the laptop has small pixels (~162 PPI) and monitors big ones (~108 PPI).
+// Waybar Configuration for MangoWM: a transparent, full-width bar per monitor,
+// flush with the top edge, in two fixed groups (no pills, nothing floats):
+//   [2] 8                                        󰂛 2  󰏗 3  76%   Sat 28 Nov  20:24
+//   workspaces (left)                        status, battery, clock (right edge)
+// Its text sits on the desktop itself, aligned to the windows' 6 px grid, so it
+// fits the gaps around windows (the same idea as macOS 26's transparent menu
+// bar). Apps, settings and power live in the menus.
+// Modules are shared (modules.jsonc); height, text size and how far the zones sit
+// from the screen edges differ per monitor (style.css), because the laptop has
+// small pixels (~162 PPI) and the monitor big ones (~109 PPI).
 // Reference: man 5 waybar
 [
     // Laptop panel
     {
         "name": "laptop",
         "output": "eDP-1",
-        "height": 32,
+        "height": 30,
         "include": "~/.config/waybar/modules.jsonc"
     },
-    // Any external monitor: compact pill (13px text, see style.css)
+    // Any external monitor: 13 px text, zones in a centred 30 cm column (style.css)
     {
         "name": "external",
         "output": ["!eDP-1", "*"],

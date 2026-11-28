@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Waybar "status pill": shows an icon only while something needs attention, and
-# prints empty text otherwise so Waybar hides the pill completely.
+# Waybar status glyphs: shows an icon only while something needs attention, and
+# prints empty text otherwise so Waybar hides the module completely. Glyphs are
+# ordered and coloured by kind: warnings (amber), things to act on (bright),
+# steady states you chose (dim).
 #
 # Triggers: high CPU temperature, low disk space, offline (no Wi-Fi/Ethernet),
 #           Bluetooth device connected, Awake mode on, Do Not Disturb on (with the
@@ -88,14 +90,16 @@ while kill -0 "$waybar_pid" 2>/dev/null; do
     if ((refresh || tick % SLOW_EVERY == 0)); then check_disk; check_dnd; fi
     refresh=0
 
-    icons=() tips=() level=info
+    # Three kinds, shown in this order: warnings (amber), things to act on
+    # (bright), steady states you chose (dim)
+    warn_i=() warn_t=() act_i=() act_t=() calm_i=() calm_t=() level=info
 
     if [[ -n $temp_file ]] && read -r t <"$temp_file"; then
         t=$((t / 1000))
-        if ((t >= TEMP_WARN_C)); then icons+=($'\U000F050F'" ${t}°"); tips+=("CPU is hot: ${t}°C"); level=warn; fi
+        if ((t >= TEMP_WARN_C)); then warn_i+=($'\U000F050F'" ${t}°"); warn_t+=("CPU is hot: ${t}°C"); level=warn; fi
     fi
 
-    if ((${#disk_icons[@]})); then icons+=("${disk_icons[@]}"); tips+=("${disk_tips[@]}"); level=warn; fi
+    if ((${#disk_icons[@]})); then warn_i+=("${disk_icons[@]}"); warn_t+=("${disk_tips[@]}"); level=warn; fi
 
     # Network: warn only when no physical interface is connected at all
     online=0 has_wifi=0
@@ -106,8 +110,8 @@ while kill -0 "$waybar_pid" 2>/dev/null; do
     done
     if ((!online)); then
         level=warn
-        if ((has_wifi)); then icons+=($'\U000F05AA'); tips+=("Wi-Fi disconnected (Super+I → Wi-Fi & network)")
-        else icons+=($'\U000F0319'); tips+=("Network disconnected"); fi
+        if ((has_wifi)); then warn_i+=($'\U000F05AA'); warn_t+=("Wi-Fi disconnected (Super+I → Wi-Fi & network)")
+        else warn_i+=($'\U000F0319'); warn_t+=("Network disconnected"); fi
     fi
 
     # Bluetooth: the kernel lists each live connection as /sys/class/bluetooth/hciN:HANDLE
@@ -118,19 +122,19 @@ while kill -0 "$waybar_pid" 2>/dev/null; do
             bt_names=$(timeout 2 bluetoothctl devices Connected 2>/dev/null | cut -d' ' -f3- | paste -sd ',' | sed 's/,/, /g')
         fi
         esc name "${bt_names:-device}"
-        icons+=($'\U000F00B1'); tips+=("Bluetooth connected: $name")
+        calm_i+=($'\U000F00B1'); calm_t+=("Bluetooth connected: $name")
     else
         bt_key=""
     fi
 
     if [[ -e $runtime/awake-mode ]]; then
-        icons+=($'\U000F0176'); tips+=("Awake mode on: screen won't dim or lock (Super+Alt+A to turn off)")
+        calm_i+=($'\U000F0176'); calm_t+=("Awake mode on: screen won't dim or lock (Super+Alt+A to turn off)")
     fi
     if ((dnd)); then
         if ((missed > 0)); then
-            icons+=($'\U000F009B'" $missed"); tips+=("Do Not Disturb on · $missed missed (click to see them)")
+            act_i+=($'\U000F009B'" $missed"); act_t+=("Do Not Disturb on · $missed missed (click to see them)")
         else
-            icons+=($'\U000F009B'); tips+=("Do Not Disturb on (Super+Alt+N to turn off)")
+            act_i+=($'\U000F009B'); act_t+=("Do Not Disturb on (Super+Alt+N to turn off)")
         fi
     fi
 
@@ -139,8 +143,13 @@ while kill -0 "$waybar_pid" 2>/dev/null; do
     if [[ $updates =~ ^[0-9]+$ ]] && ((updates > 0)); then
         plural=s; ((updates == 1)) && plural=""      # (no $(…): that would fork every tick)
         # Package box: a clock-arrow "update" glyph read as history / missed notifications
-        icons+=($'\U000F03D7'" $updates"); tips+=("$updates update$plural available (click to install)")
+        act_i+=($'\U000F03D7'" $updates"); act_t+=("$updates update$plural available (click to install)")
     fi
+
+    icons=() tips=("${warn_t[@]}" "${act_t[@]}" "${calm_t[@]}")
+    for x in "${warn_i[@]}"; do icons+=("<span color='#d4a054'>$x</span>"); done
+    for x in "${act_i[@]}";  do icons+=("<span color='#f0f0f0'>$x</span>"); done
+    for x in "${calm_i[@]}"; do icons+=("<span color='#8d8d8d'>$x</span>"); done
 
     if ((${#icons[@]} == 0)); then
         out='{"text":"","class":"idle"}'

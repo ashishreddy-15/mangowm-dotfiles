@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Waybar privacy dots, like macOS / iOS: an amber dot while an app uses the
-# microphone, a green dot while the camera is on, a red dot while screen-record
-# is recording (click the module to stop it). Hidden when none is active; hover
+# Waybar privacy glyphs, like macOS / iOS: an amber microphone while an app uses
+# the microphone, a green camera while the camera is on (a shape each, so they
+# read without colour), a red dot and timer while screen-record is recording
+# (click the module to stop it). Hidden when none is active; hover
 # for which apps use the microphone.
 #
 # Built to cost nothing while idle. It runs once per bar (custom/privacy, no
@@ -94,10 +95,10 @@ while kill -0 "$waybar_pid" 2>/dev/null; do
 
     text="" tip=""
     if [[ -n $mic_apps ]]; then
-        esc apps "$mic_apps"; text+="<span size='8pt' color='$C_MIC'>●</span>"; tip+="Microphone in use: $apps"
+        esc apps "$mic_apps"; text+="<span color='$C_MIC'>󰍬</span>"; tip+="Microphone in use: $apps"
     fi
     if cam_on; then
-        text+="${text:+ }<span size='8pt' color='$C_CAM'>●</span>"; tip+="${tip:+\\n}Camera in use"
+        text+="${text:+ }<span color='$C_CAM'>󰄀</span>"; tip+="${tip:+\\n}Camera in use"
     fi
     tick=$CAM_TICK
     if recording; then
