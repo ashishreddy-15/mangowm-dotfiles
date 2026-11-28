@@ -1,7 +1,7 @@
 # Design System Tokens — Neutral Gray
 
 Single source of truth for MangoWM, Waybar, Foot, Fuzzel, Mako, Swaylock, and GTK.
-All surfaces use tonal elevation (zero blur, zero drop shadows) paired with `1px`/`2px` hairline borders and a uniform `4px` spatial grid.
+Surfaces use tonal elevation and `1px`/`2px` hairline borders on a `4px` grid. No blur. Only floating things (menus, notifications, floating dialogs) get a soft drop shadow; tiled windows and the bar stay flat.
 
 ## Color Palette
 
@@ -14,9 +14,9 @@ The accent is light grey, but menu search matches are white and the screenshot p
 | `bg_surface`     | `#1c1c1c` | `0x1c1c1cff`         | `1c1c1cff`                   | Bar, launcher, notification, tooltip bg   |
 | `bg_elevated`    | `#2e2e2e` | `0x2e2e2eff`         | `2e2e2eff`                   | Active pills, hover states, selection bg  |
 | `bg_subtle`      | `#333333` | `0x333333ff`         | `333333ff`                   | Hairline borders, terminal selection bg   |
-| `border_subtle`  | `#333333` | `0x333333ff`         | `333333ff`                   | Unfocused window / UI hairline border     |
+| `border_subtle`  | `#333333` | `0x333333ff`         | `333333ff`                   | UI hairline border (unfocused windows use `bg_elevated` #2e2e2e) |
 | `border_muted`   | `#474747` | `0x474747ff`         | `474747ff`                   | Floating overlay borders (Fuzzel, Mako, tooltips, active pill), idle lock ring |
-| `border_focus`   | `#c6c6c6` | `0xc6c6c6ff`         | `c6c6c6ff`                   | Focused window border                     |
+| `border_focus`   | `#8d8d8d` | `0x8d8d8dff`         | `8d8d8dff`                   | Focused window border (mid-grey: visible, not glaring) |
 | `text_primary`   | `#f0f0f0` | `0xf0f0f0ff`         | `f0f0f0ff`                   | Primary text (WCAG AAA on `bg_surface`)   |
 | `text_secondary` | `#a8a8a8` | `0xa8a8a8ff`         | `a8a8a8ff`                   | Window titles, inactive tabs, sublabels   |
 | `text_muted`     | `#6f6f6f` | `0x6f6f6fff`         | `6f6f6fff`                   | Placeholders, counters, muted status      |
@@ -45,7 +45,8 @@ The accent is light grey, but menu search matches are white and the screenshot p
 ## Spatial & Motion System
 
 - **Grid unit**: `4px` (`6px` window gaps, `12x10` terminal pad, `12,14` toast pad)
-- **Corner radius**: `6px` uniformly across MangoWM, Waybar pills, Fuzzel, Mako (`0px` when single window in MangoWM)
+- **Corner radius**: `6px` for MangoWM windows, Waybar pills and Mako (`0px` when single window in MangoWM); Fuzzel menus `12px` with an `8px` selection pill (Spotlight-style)
+- **Menu icons**: light-grey (`#c6c6c6`) recolours of Adwaita symbolic icons in `.local/share/icons/mango-menu/`, padded to ~60% of row height
 - **Borders**: `2px` compositor windows (`0px` when single), `1px` UI surfaces
 - **Display scaling**: `1.25` on the 14" `1920x1200` laptop (`eDP-1`, ~162 PPI; 1.5 felt too big), `1.0` on the 27" `2560x1440` (`HDMI-A-1`, ~108 PPI)
 - **Animations**: `200ms` open/move, `180ms` tag switch, `140ms` close (`0.16, 1.0, 0.3, 1.0` ease-out; `0.4, 0.0, 1.0, 1.0` ease-in close)

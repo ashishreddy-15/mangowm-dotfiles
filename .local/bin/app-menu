@@ -3,4 +3,4 @@
 
 set -euo pipefail
 
-"$HOME/.local/bin/fuzzel-toggle" apps --prompt="  " --placeholder="Search applications..." || true
+"$HOME/.local/bin/fuzzel-toggle" apps --prompt="󰍉  " --placeholder="Search apps" || true

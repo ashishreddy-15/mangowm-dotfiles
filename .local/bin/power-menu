@@ -1,33 +1,38 @@
 #!/usr/bin/env bash
-# Fuzzel-based session power menu for MangoWM.
+# Fuzzel-based session power menu for MangoWM (SUPER+x).
 
 set -euo pipefail
 
+menu="$HOME/.local/bin/fuzzel-toggle"
+icons="$HOME/.local/share/icons/mango-menu"
+search="󰍉  "
+
+# item <label> <icon-name>  (Rofi extended dmenu protocol: label\0icon\x1f<path>)
+item() { printf '%s\0icon\x1f%s/%s.svg\n' "$1" "$icons" "$2"; }
+
+# Destructive actions ask once more; the button names the action (macOS/Windows style).
 confirm_action() {
-    local action="$1"
-    local ans
-    ans="$(printf 'No\nYes\n' | "$HOME/.local/bin/fuzzel-toggle" power-confirm --dmenu --minimal-lines --only-match --width=24 --prompt="Confirm ${action}?  " --placeholder="Select...")" || return 1
-    [[ "$ans" == "Yes" ]]
+    local action="$1" icon="$2" ans
+    ans="$({ item "Cancel" no; item "$action" "$icon"; } \
+        | "$menu" power-confirm --dmenu --minimal-lines --only-match --width=26 \
+            --prompt="$search" --placeholder="${action}?")" || return 1
+    [[ "$ans" == "$action" ]]
 }
 
-options=$'Lock\nSuspend\nLogout\nReboot\nShutdown'
-choice="$(printf '%s\n' "$options" | "$HOME/.local/bin/fuzzel-toggle" power --dmenu --minimal-lines --only-match --width=24 --prompt="Power  " --placeholder="Select action...")" || exit 0
+choice="$({
+    item "Lock" lock
+    item "Sleep" suspend
+    item "Log out" logout
+    item "Restart" reboot
+    item "Shut down" shutdown
+} | "$menu" power --dmenu --minimal-lines --only-match --width=26 \
+        --prompt="$search" --placeholder="Power")" || exit 0
 [[ -z "$choice" ]] && exit 0
 
 case "$choice" in
-    Lock)
-        swaylock -f
-        ;;
-    Suspend)
-        systemctl suspend
-        ;;
-    Logout)
-        confirm_action "Logout" && mmsg dispatch quit
-        ;;
-    Reboot)
-        confirm_action "Reboot" && systemctl reboot
-        ;;
-    Shutdown)
-        confirm_action "Shutdown" && systemctl poweroff
-        ;;
+    "Lock")      swaylock -f ;;
+    "Sleep")     systemctl suspend ;;
+    "Log out")   confirm_action "Log out" logout && mmsg dispatch quit ;;
+    "Restart")   confirm_action "Restart" reboot && systemctl reboot ;;
+    "Shut down") confirm_action "Shut down" shutdown && systemctl poweroff ;;
 esac

@@ -9,7 +9,7 @@ if [[ "${1:-}" == "--clear" ]]; then
     exit 0
 fi
 
-selection="$(cliphist list | "$HOME/.local/bin/fuzzel-toggle" clipboard --dmenu --only-match --prompt="Clipboard  " --placeholder="Filter clipboard...")" || exit 0
+selection="$(cliphist list | "$HOME/.local/bin/fuzzel-toggle" clipboard --dmenu --only-match --prompt="󰍉  " --placeholder="Search clipboard history")" || exit 0
 [[ -z "$selection" ]] && exit 0
 
 cliphist decode <<< "$selection" | wl-copy
