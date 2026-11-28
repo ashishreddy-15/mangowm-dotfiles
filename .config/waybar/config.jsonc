@@ -1,74 +1,25 @@
 // -*- mode: jsonc -*-
-// Waybar Configuration for MangoWM: one floating, centered pill
-//   [ 1 2 3 ]        [ Sat 28 Nov · 15:19 ]        [ status ][ battery ][ tray ]
+// Waybar Configuration for MangoWM: one floating, centered pill per monitor
+//   [ 1 2 3 ]        [ Sat 28 Nov   15:19 ]        [ status ][ battery ][ tray ]
 // Apps, settings and power live in the centered menus (Super+Space / I / X).
+// Modules are shared (modules.jsonc); only the pill size differs per monitor,
+// because the laptop has small pixels (~162 PPI) and monitors big ones (~108 PPI).
 // Reference: man 5 waybar
-{
-    "layer": "top",
-    "position": "top",
-    // Fixed width = floating pill centered on every monitor
-    "width": 960,
-    "height": 32,
-    "margin-top": 6,
-    "spacing": 4,
-
-    "modules-left": [
-        "mango/workspaces"
-    ],
-    "modules-center": [
-        "clock"
-    ],
-    "modules-right": [
-        "custom/status",
-        "battery",
-        "tray"
-    ],
-
-    // MangoWM tags (workspaces, showing only occupied or active tags)
-    "mango/workspaces": {
-        "format": "{name}",
-        "hide-empty": true,
-        "on-click": "activate",
-        "on-click-right": "toggle",
-        "overview-label": "Overview"
+[
+    // Laptop panel
+    {
+        "name": "laptop",
+        "output": "eDP-1",
+        "width": 960,
+        "height": 32,
+        "include": "~/.config/waybar/modules.jsonc"
     },
-
-    // Date & time (60s interval avoids unnecessary wakeups; hover for calendar)
-    "clock": {
-        "interval": 60,
-        // Date in secondary grey, time in primary: same weight as the rest of the bar
-        "format": "<span color='#a8a8a8'>{0:%a %d %b}</span>   {0:%H:%M}",
-        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
-    },
-
-    // Status pill: hidden unless something needs attention (hot CPU, low disk,
-    // offline, Bluetooth connected, Awake mode, Do Not Disturb). Hover for details.
-    // toggle-dnd / toggle-awake refresh it instantly via SIGRTMIN+8.
-    "custom/status": {
-        "exec": "~/.local/bin/bar-status",
-        "return-type": "json",
-        "interval": 5,
-        "signal": 8,
-        "on-click": "~/.local/bin/settings-menu"
-    },
-
-    // Battery charge level & semantic warning/critical states
-    "battery": {
-        "states": {
-            "warning": 30,
-            "critical": 15
-        },
-        "format": "{icon} {capacity}%",
-        "format-full": "{icon} {capacity}%",
-        "format-charging": "󰂄 {capacity}%",
-        "format-plugged": "󰚥 {capacity}%",
-        "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
-        "tooltip-format": "{timeTo}\n{power:.1f}W"
-    },
-
-    // System tray (Wi-Fi via nm-applet, plus app icons)
-    "tray": {
-        "icon-size": 15,
-        "spacing": 8
+    // Any external monitor: compact pill (13px text, see style.css)
+    {
+        "name": "external",
+        "output": ["!eDP-1", "*"],
+        "width": 840,
+        "height": 28,
+        "include": "~/.config/waybar/modules.jsonc"
     }
-}
+]

@@ -170,3 +170,19 @@ tooltip label {
     -gtk-icon-effect: highlight;
     background-color: rgba(201, 93, 71, 0.2);
 }
+
+/* ==========================================================================
+ * External monitors: compact pill (bigger pixels, so smaller text/height)
+ * ========================================================================== */
+window#waybar.external * {
+    font-size: 13px;
+}
+
+window#waybar.external #workspaces button,
+window#waybar.external #clock,
+window#waybar.external #battery,
+window#waybar.external #tray,
+window#waybar.external #custom-status {
+    margin-top: 3px;
+    margin-bottom: 3px;
+}

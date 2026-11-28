@@ -1,0 +1,69 @@
+// -*- mode: jsonc -*-
+// Shared Waybar settings and modules, included by every bar in config.jsonc.
+// Per-monitor size (width/height) lives in config.jsonc; per-monitor text size in style.css.
+{
+    "layer": "top",
+    "position": "top",
+    "margin-top": 6,
+    "spacing": 4,
+
+    "modules-left": [
+        "mango/workspaces"
+    ],
+    "modules-center": [
+        "clock"
+    ],
+    "modules-right": [
+        "custom/status",
+        "battery",
+        "tray"
+    ],
+
+    // MangoWM tags (workspaces, showing only occupied or active tags)
+    "mango/workspaces": {
+        "format": "{name}",
+        "hide-empty": true,
+        "on-click": "activate",
+        "on-click-right": "toggle",
+        "overview-label": "Overview"
+    },
+
+    // Date & time (60s interval avoids unnecessary wakeups; hover for calendar)
+    "clock": {
+        "interval": 60,
+        // Date in secondary grey, time in primary: same weight as the rest of the bar
+        "format": "<span color='#a8a8a8'>{0:%a %d %b}</span>   {0:%H:%M}",
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
+    },
+
+    // Status pill: hidden unless something needs attention (hot CPU, low disk,
+    // offline, Bluetooth connected, Awake mode, Do Not Disturb). Hover for details.
+    // toggle-dnd / toggle-awake refresh it instantly via SIGRTMIN+8.
+    "custom/status": {
+        "exec": "~/.local/bin/bar-status",
+        "return-type": "json",
+        "interval": 5,
+        "signal": 8,
+        "on-click": "~/.local/bin/settings-menu"
+    },
+
+    // Battery charge level & semantic warning/critical states
+    "battery": {
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{icon} {capacity}%",
+        "format-full": "{icon} {capacity}%",
+        "format-charging": "󰂄 {capacity}%",
+        "format-plugged": "󰚥 {capacity}%",
+        "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
+        "tooltip-format": "{timeTo}\n{power:.1f}W"
+    },
+
+    // System tray (Wi-Fi via nm-applet, plus app icons)
+    "tray": {
+        "icon-size": 15,
+        "spacing": 8
+    }
+}
