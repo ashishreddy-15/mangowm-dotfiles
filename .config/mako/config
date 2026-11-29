@@ -46,7 +46,13 @@ on-button-middle=dismiss-all
 # column (640 px in from the screen edge, like the bar's right group) instead
 # of the far corner, where they're easy to miss. Matches by output name; another
 # monitor needs its own section: (width - 30 cm in px) / 2.
-outer-margin=6,640,0,0
+# Uses the notification's own `margin`, not `outer-margin`: mako sizes the whole
+# notification area with the LARGEST outer-margin found in any section, matching
+# or not, so an outer-margin here pushed laptop notifications 640 px in too.
+# `margin` is applied per notification (re-checked on every redraw), and the
+# empty margin isn't clickable, so nothing under it is blocked.
+[output=HDMI-A-1]
+margin=6,640,6,6
 [grouped]
 format=<span weight="600" color="#f7f8f8">%s</span> <span color="#62666d">(%g)</span>\n<span color="#d0d6e0">%b</span>
 
