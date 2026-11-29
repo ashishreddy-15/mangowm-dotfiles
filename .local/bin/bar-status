@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Waybar status glyphs: shows an icon only while something needs attention, and
 # prints empty text otherwise so Waybar hides the module completely. Glyphs are
-# ordered and coloured by kind: warnings (amber), things to act on (bright),
-# steady states you chose (dim).
+# ordered by kind: warnings (amber), things to act on (bright), steady states
+# you chose (dim). Brightness means "look here": white only for what needs you.
 #
 # Triggers: high CPU temperature, low disk space, offline (no Wi-Fi/Ethernet),
 #           Bluetooth device connected, Awake mode on, Do Not Disturb on (with the
@@ -154,9 +154,9 @@ while kill -0 "$waybar_pid" 2>/dev/null; do
     if ((${#icons[@]} == 0)); then
         out='{"text":"","class":"idle"}'
     else
-        text="" tip=""
-        for i in "${!icons[@]}"; do
-            text+="${text:+  }${icons[i]}"   # 2 spaces: 16 px between icons, 12 px pill padding
+        text="" tip="" gap=$'\u2003'   # em space: with glyph margins, the same 16 px
+        for i in "${!icons[@]}"; do      # as between bar modules
+            text+="${text:+$gap}${icons[i]}"
             tip+="${tip:+\\n}${tips[i]}"
         done
         out="{\"text\":\"$text\",\"tooltip\":\"$tip\",\"class\":\"$level\"}"

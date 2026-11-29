@@ -17,7 +17,7 @@
        4 px to the right and spacing looks uneven). */
     font-family: "Inter", "Symbols Nerd Font", "MesloLGS Nerd Font Propo", "Maple Mono NF", sans-serif;
     /* Whole-pixel size + no letter-spacing keeps glyphs on the pixel grid (crisper) */
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 500;
     font-feature-settings: "tnum";
     min-height: 0;
@@ -134,7 +134,9 @@ tooltip label {
  * Clock, at the right edge (hover shows the month)
  * ========================================================================== */
 #clock {
-    padding: 0 10px;
+    /* 3 px less on the left: the "%" and "S" glyphs carry their own side margins,
+       so this makes the ink gap from the battery 16 px like every other gap */
+    padding: 0 8px 0 5px;
     margin: 2px 0;
     border-radius: 4px;
     color: #f7f8f8;
@@ -164,9 +166,11 @@ tooltip label {
     background-color: rgba(255, 255, 255, 0.06);
 }
 
-#battery.charging,
-#battery.plugged {
-    color: #5ab66b;
+/* Battery is steady info, so grey like the date and Bluetooth: white is kept for
+   the clock and things to act on. Charging isn't green (the plug glyph says it);
+   amber/red only when the battery needs you. */
+#battery {
+    color: #8a8f98;
 }
 
 #battery.warning:not(.charging) {
@@ -208,7 +212,7 @@ tooltip label {
 }
 
 /* ==========================================================================
- * External monitors: 13 px text, 28 px bar (bigger pixels)
+ * External monitors: 14 px text, 28 px bar (bigger pixels)
  * ========================================================================== */
 window#waybar.external #workspaces button {
     margin-top: 2px;
@@ -216,7 +220,7 @@ window#waybar.external #workspaces button {
 }
 
 window#waybar.external * {
-    font-size: 13px;
+    font-size: 14px;
 }
 
 window#waybar.external #clock,

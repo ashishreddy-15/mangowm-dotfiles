@@ -80,7 +80,7 @@ uses `state_danger` / `state_warn` for diagnostics.
 
 - **UI Chrome** (Waybar, Rofi, Mako, Swaylock, GTK): `Inter` (`tnum` enabled in Waybar CSS); GTK and Qt apps use `Inter 11`
   - Sizes are **whole pixels** (fractional sizes and letter-spacing put glyphs between pixels, which looks blurry):
-    Rofi `14px` Medium names and `12px` Regular descriptions (fixed 96 DPI) · Waybar `14px` / 500 · Mako `13px` Medium (hierarchy via weight and colour, never `size="92%"`)
+    Rofi `14px` Medium names and `12px` Regular descriptions (fixed 96 DPI) · Waybar `15px` / 500 (14 px on the external monitor) · Mako `13px` Medium (hierarchy via weight and colour, never `size="92%"`)
   - Shell UI uses **grayscale** smoothing (per-program rule in `fontconfig/fonts.conf`); browser/terminal keep RGB subpixel
 - **Terminal / Monospace** (`foot`): `Maple Mono NF` at `11.5pt`
 

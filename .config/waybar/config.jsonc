@@ -18,7 +18,7 @@
         "height": 30,
         "include": "~/.config/waybar/modules.jsonc"
     },
-    // Any external monitor: 13 px text, zones in a centred 30 cm column (style.css)
+    // Any external monitor: 14 px text, zones in a centred 30 cm column (style.css)
     {
         "name": "external",
         "output": ["!eDP-1", "*"],

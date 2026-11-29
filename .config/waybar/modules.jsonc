@@ -5,7 +5,10 @@
     "layer": "top",
     "position": "top",
     // Flush with the top edge: flinging the pointer up always lands on the bar
-    "spacing": 4,
+    // Two gaps only: ~5 px inside one thing (icon + its number, date + time) and
+    // 16 px between separate things. Modules add none of their own: their 8 px
+    // padding each side makes the 16 px (and the hover box).
+    "spacing": 0,
 
     // Two groups, like macOS and Windows: where you go on the left (workspaces),
     // what you check on the right (status, battery, clock). The clock sits at the
@@ -35,8 +38,8 @@
     // scroll to change month, right-click back to today.
     "clock": {
         "interval": 60,
-        // Date in secondary grey, time in primary: same weight as the rest of the bar
-        "format": "<span color='#8a8f98'>{0:%a %d %b}</span>   {0:%H:%M}",
+        // Date grey, time white, one space apart: one "when" item (the time is what you glance at)
+        "format": "<span color='#8a8f98'>{0:%a %d %b}</span> {0:%H:%M}",
         "tooltip-format": "<tt>{calendar}</tt>",
         "calendar": {
             "mode": "month",
