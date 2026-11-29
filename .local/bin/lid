@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Clamshell mode: with an external monitor connected, closing the lid turns the
+# laptop screen off in mango, so its windows move to the external monitor and
+# the pointer can't wander onto the closed screen. Opening the lid turns it
+# back on, and mango returns those windows to it.
+# Without an external monitor the lid is left to systemd-logind, which suspends
+# as usual (logind ignores the lid while "docked", i.e. a monitor is connected).
+#
+#   lid close | open    called by mango's switchbind (conf.d/keybinds.conf)
+#   lid sync            at login: apply the lid's current state (no event fires
+#                       if the lid was already closed when mango started)
+
+set -euo pipefail
+
+laptop=eDP-1
+
+external_connected() {
+    mmsg get all-monitors 2>/dev/null |
+        grep -o '"name":"[^"]*"' | grep -qv "\"name\":\"$laptop\""
+}
+
+lid_closed() {
+    busctl get-property org.freedesktop.login1 /org/freedesktop/login1 \
+        org.freedesktop.login1.Manager LidClosed 2>/dev/null | grep -q true
+}
+
+case ${1:-} in
+    close) external_connected && mmsg dispatch "disable_monitor,$laptop" >/dev/null ;;
+    open)  mmsg dispatch "enable_monitor,$laptop" >/dev/null ;;
+    sync)  if lid_closed; then "$0" close; fi ;;
+    *)     echo "usage: lid close | open | sync" >&2; exit 2 ;;
+esac
+exit 0
