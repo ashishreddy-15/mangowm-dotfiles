@@ -1,59 +1,130 @@
 #!/usr/bin/env bash
-# Searchable cheat sheet of the shortcuts that matter (SUPER+/).
-# Pick a line to run it. Keep in sync with ~/.config/mango/conf.d/keybinds.conf.
-# Format: description <TAB> keys <TAB> command ("-" = info only, nothing to run)
+# Keyboard shortcut sheet (SUPER+/): every shortcut on one screen, grouped by task,
+# in the same Rofi window as the other menus. Read-only: it is for finding and
+# learning keys, not running them. Type to filter; Esc or SUPER+/ closes it.
+# Keep in sync with ~/.config/mango/conf.d/keybinds.conf.
+#
+# Format:  "== Group" starts a group, "--" starts the next column,
+#          keys | what it does | extra search words (hidden; the words a
+#          Windows/macOS user would type). Spaces around "|" are ignored.
 
 set -euo pipefail
 
-bin="$HOME/.local/bin"
+sheet='
+== Apps
+Super + Space            | Open apps                  | launcher start menu spotlight run program
+Super + Enter            | Terminal                   | console shell command line foot
+Super + E                | Files                      | file manager explorer finder folder nautilus
+Super + W                | Browser                    | web internet zen firefox chrome
+Super + Shift + W        | Private browser window     | incognito private browsing web internet zen
+Super + I                | Settings                   | control panel preferences wifi bluetooth sound display
+Super + V                | Clipboard history          | copy paste
+Super + X                | Power menu                 | lock log out logout sign out restart reboot shut down shutdown
+Super + Esc              | Lock screen                | away
+Super + /                | This shortcut list         | help keys cheat sheet keybindings
 
-shortcuts="Open apps	Super + Space	$bin/app-menu
-Terminal	Super + Enter	footclient -N
-Files	Super + E	nautilus -w
-Settings	Super + I	$bin/settings-menu
-Clipboard history	Super + V	$bin/clipboard-menu
-Power menu (lock, log out, restart, shut down)	Super + X	$bin/power-menu
-Lock screen	Super + Esc	swaylock -f
-Close window	Super + Q	mmsg dispatch killclient
-Fullscreen	Super + F	mmsg dispatch togglefullscreen
-Maximize	Super + M	mmsg dispatch togglemaximizescreen
-Float / tile window	Super + T	mmsg dispatch togglefloating
-Overview of all windows	Super + O	mmsg dispatch toggleoverview
-Next window	Super + Tab	mmsg dispatch focusstack,next
-Focus window in a direction	Super + Arrows (or H J K L)	-
-Move window in a direction	Super + Shift + Arrows	-
-Resize window	Super + Ctrl + Arrows	-
-Move or resize with the mouse	Hold Super + drag (left / right button)	-
-Go to workspace	Super + 1 … 9	-
-Send window to workspace	Super + Shift + 1 … 9	-
-Switch workspace by scrolling	Super + scroll wheel	-
-Switch workspace by trackpad	3-finger swipe left / right	-
-Overview by trackpad	3-finger swipe up (down to close)	-
-Focus other monitor	Super + , or .	-
-Send window to other monitor	Super + Shift + , or .	-
-Screenshot of an area	Print	$bin/screenshot region
-Screenshot and annotate	Shift + Print	$bin/screenshot annotate
-Screenshot of whole screen	Super + Print	$bin/screenshot full
-Record the screen (again to stop)	Super + Alt + R	$bin/screen-record
-Dismiss notification	Super + Backspace	makoctl dismiss
-Show last notification again	Super + Shift + Backspace	makoctl restore
-Do not disturb on / off	Super + Alt + N	$bin/toggle-dnd
-Awake mode on / off (no dim or lock)	Super + Alt + A	$bin/toggle-awake
-Brightness of focused monitor	Super + [ or ]	-
-Bring back minimized windows	Super + Shift + N	mmsg dispatch restore_minimized
-Restart the top bar	Super + Shift + B	$HOME/.config/waybar/launch-waybar.sh
-Reload window manager config	Super + Shift + R	mmsg dispatch reload_config"
+== Screenshots
+Print                    | Area                       | screenshot snip capture region print screen
+Shift + Print            | Area, then annotate        | screenshot snip capture draw markup edit print screen
+Super + Print            | Whole screen               | screenshot snip capture full print screen
+Super + Alt + R          | Record (again to stop)     | screen recording video capture
+--
+== Windows
+Super + Q                | Close                      | close window quit exit kill app
+Super + F                | Fullscreen                 | full screen
+Super + M                | Maximize                   | maximise bigger
+Super + T                | Float or tile              | floating tiling layout
+Super + O, then a letter | Jump to any window         | overview expose mission control task view find switch go
+Hold Alt, tap Tab        | Switch windows (Shift: back) | alt tab switcher cycle thumbnails previous
+Right-click in overview  | Closes that window!        | close kill careful warning mouse
+Super + Tab              | Next window (Shift: back)  | switch cycle previous this workspace
+Super + Arrows / H J K L | Focus in a direction       | switch focus left right up down
+Super + Shift + Arrows   | Move in a direction        | swap rearrange layout
+Super + Ctrl + Arrows    | Resize                     | size bigger smaller width height
+Super + drag             | Move (left) / resize (right) | mouse window drag
 
-# Show "description   ·   keys"; rofi returns the row number, which picks the command
-row="$(printf '%s\n' "$shortcuts" | awk -F '\t' '{print $1 "   ·   " $2}' \
-    | "$bin/rofi-toggle" shortcuts -dmenu -i -no-custom -format i \
-        -theme-str 'window { width: 760px; } listview { lines: 14; } element-icon { enabled: false; }' \
-        -theme-str 'entry { placeholder: "Search shortcuts: what do you want to do?"; }' \
-        -theme-str "textbox-footer { str: \"<span foreground='#c6c6c6'>↵</span>  Run      <span foreground='#c6c6c6'>Esc</span>  Close\"; }")" || exit 0
-[[ -z "$row" ]] && exit 0
-cmd="$(printf '%s\n' "$shortcuts" | sed -n "$((row + 1))p" | cut -f3)"
+== Monitors
+Super + , or .           | Focus other monitor        | screen display second
+Super + Shift + , or .   | Send window there          | move screen display second monitor
+--
+== Workspaces
+Super + 1 … 9            | Go to workspace            | desktop virtual desktop switch number
+Super + Shift + 1 … 9    | Send window to workspace   | desktop move window number
+Super + scroll           | Previous / next workspace  | desktop mouse wheel
+3 fingers ← →            | Previous / next workspace  | desktop swipe gesture touchpad trackpad
+3 fingers ↑ (↓ closes)   | Overview of all windows    | swipe gesture touchpad trackpad expose
 
-[[ -z "$cmd" || "$cmd" == "-" ]] && exit 0
-# Word splitting is intended: commands above are simple space-separated words
-# shellcheck disable=SC2086
-setsid -f $cmd >/dev/null 2>&1
+== Notifications & system
+Super + Backspace        | Dismiss notification       | close notification
+Super + Shift + Backspace | Show last one again       | notification history restore
+Super + Alt + N          | Do not disturb             | dnd focus mute silence notifications
+Super + Alt + A          | Awake mode (no dim or lock) | caffeine keep awake no sleep
+Super + [ or ]           | Brightness down / up       | brighter darker dim screen monitor
+Super + Shift + N        | Bring back minimized windows | minimise restore hidden lost window
+Super + Shift + B        | Restart the top bar        | waybar panel taskbar
+Super + Shift + R        | Reload config              | refresh settings mango window manager
+'
+
+mono='Maple Mono NF'
+key_fg='#c6c6c6'
+head_fg='#8d8d8d'
+
+esc() { local s=${1//&/&amp;}; s=${s//</&lt;}; printf '%s' "${s//>/&gt;}"; }
+trim() { local s=$1; s=${s#"${s%%[![:space:]]*}"}; printf '%s' "${s%"${s##*[![:space:]]}"}"; }
+
+# ---- parse into rows: kind<US>a<US>b<US>c  (h = heading, i = item, b = blank)
+rows=()        # one entry per row, in sheet order
+width=0        # widest key text, in characters
+col_breaks=()  # row index where each column ends
+head=-1
+while IFS= read -r line; do
+    if [[ $line == '--' ]]; then
+        col_breaks+=("${#rows[@]}")
+    elif [[ $line == '== '* ]]; then
+        head=${#rows[@]}
+        rows+=("h"$'\x1f'"${line#== }"$'\x1f'"${line#== }")
+    elif [[ -z $line ]]; then
+        rows+=("b"$'\x1f'$'\x1f')
+    else
+        IFS='|' read -r k t w <<<"$line"
+        k=$(trim "$k"); t=$(trim "$t"); w=$(trim "$w")
+        (( ${#k} > width )) && width=${#k}
+        rows+=("i"$'\x1f'"$k"$'\x1f'"$t"$'\x1f'"$w")
+        # A heading matches whatever its items match, so a filtered item keeps its heading
+        rows[head]+=" $t $w $k"
+    fi
+done <<<"$(trim "$sheet")"
+col_breaks+=("${#rows[@]}")
+
+# ---- columns padded to equal height, so a group never spills into the next column
+lines=0 start=0
+for end in "${col_breaks[@]}"; do (( end - start > lines )) && lines=$((end - start)); start=$end; done
+
+print() {
+    local start=0 end i kind a b c pad
+    for end in "${col_breaks[@]}"; do
+        for ((i = start; i < end; i++)); do
+            IFS=$'\x1f' read -r kind a b c <<<"${rows[i]}"
+            case $kind in
+            h) printf "<span size='8704' weight='600' foreground='%s'>%s</span>\0nonselectable\x1ftrue\x1fmeta\x1f%s\n" \
+                   "$head_fg" "$(esc "${a^^}")" "$b" ;;
+            b) printf '\0nonselectable\x1ftrue\n' ;;
+            i) pad=$((width - ${#a} + 3))
+               printf "<span font_family='%s' size='10240' foreground='%s'>%s%*s</span>%s\0nonselectable\x1ftrue\x1fmeta\x1f%s %s %s\n" \
+                   "$mono" "$key_fg" "$(esc "$a")" "$pad" "" "$(esc "$b")" "$b" "$c" "$a" ;;
+            esac
+        done
+        for ((i = end - start; i < lines; i++)); do printf '\0nonselectable\x1ftrue\n'; done
+        start=$end
+    done
+}
+
+# Substring matching in sheet order (no re-sorting), so groups stay together
+print | "$HOME/.local/bin/rofi-toggle" shortcuts -dmenu -i -no-custom -markup-rows \
+    -matching normal -no-sort \
+    -theme-str "window { width: 1400px; } listview { columns: 3; lines: $lines; flow: vertical; spacing: 0; padding: 12px 16px; }" \
+    -theme-str 'element { padding: 5px 8px; cursor: default; } element-icon { enabled: false; }' \
+    -theme-str 'element selected.normal, element selected.active { background-color: transparent; }' \
+    -theme-str 'entry { placeholder: "Find a shortcut: type what you want to do"; }' \
+    -theme-str "textbox-footer { str: \"<span foreground='#c6c6c6'>Esc</span>  Close\"; }" \
+    "$@" >/dev/null || true

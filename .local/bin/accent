@@ -8,7 +8,7 @@
 # #161616). Green, amber and red are left out on purpose: they mean charging,
 # warning and error.
 # Files (tracked, so your choice is part of the dotfiles):
-#   ~/.config/mango/conf.d/accent.conf   focus + scratchpad border
+#   ~/.config/mango/conf.d/accent.conf   focus + scratchpad border, selected jump letter
 #   ~/.config/waybar/accent.css          @accent for the workspace brackets
 #   ~/.config/rofi/accent.rasi           18% tint for the selected row
 
@@ -43,7 +43,8 @@ set_accent() {
 
     printf '%s\n' "# Accent: $name (written by ~/.local/bin/accent; change it in Settings)" \
         "focus_color=0x${hex:1}ff" \
-        "scratchpad_color=0x${hex:1}ff" >"$mango_file"
+        "scratchpad_color=0x${hex:1}ff" \
+        "jump_label_decorate_focus_fg_color=0x${hex:1}ff" >"$mango_file"
     printf '%s\n' "/* Accent: $name (written by ~/.local/bin/accent; change it in Settings) */" \
         "@define-color accent $hex;" >"$waybar_file"
     printf '%s\n' "/* Accent: $name (written by ~/.local/bin/accent; change it in Settings) */" \
