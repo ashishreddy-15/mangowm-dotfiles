@@ -4,9 +4,11 @@
 #   accent list          names, one per line ("name hex")
 #   accent current       the current name
 #   accent set <name>    write it into the three accent files and reload
-# Every option has the same brightness (OKLCH L ~0.68, 6.1–6.8:1 on #08090a)
-# and a clean, modern saturation (not the dusty 2010s tones). Green, amber and
-# red are left out on purpose: they mean charging, warning and error.
+# One family: every option has the same lightness and saturation (OKLCH
+# L 0.60, C 0.10; 4.8–5.3:1 on #08090a) with hues spaced around the wheel.
+# Deep rather than light, so a marker never outshouts the text (Linear's
+# indigo sits as low). Green, amber and red are left out on purpose: they mean
+# charging, warning and error.
 # Files (tracked, so your choice is part of the dotfiles):
 #   ~/.config/mango/conf.d/accent.conf   focus + scratchpad border, selected jump letter
 #   ~/.config/waybar/accent.css          @accent for the workspace brackets
@@ -16,11 +18,11 @@ set -euo pipefail
 
 palette() {
     cat <<'EOF'
-blue #5e9ae7
-teal #3dafae
-lavender #988bdd
-slate #869ab4
-graphite #9a9a9a
+indigo #6f7bbc
+blue #4f84ba
+teal #0d9298
+violet #8e70b0
+graphite #808080
 EOF
 }
 
@@ -32,7 +34,7 @@ current() {
     local hex name h
     hex=$(sed -n 's/^@define-color accent \(#[0-9a-fA-F]\{6\}\);.*/\1/p' "$waybar_file" 2>/dev/null)
     while read -r name h; do [[ ${h,,} == "${hex,,}" ]] && { echo "$name"; return; }; done < <(palette)
-    echo blue
+    echo indigo
 }
 
 set_accent() {

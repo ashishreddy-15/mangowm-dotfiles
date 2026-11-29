@@ -25,7 +25,7 @@ inside-wrong-color=0f1011ff
 inside-caps-lock-color=0f1011ff
 
 ring-color=2a2b30ff
-ring-clear-color=5e9ae7ff
+ring-clear-color=6f7bbcff
 ring-ver-color=5ab66bff
 ring-wrong-color=dc5e59ff
 ring-caps-lock-color=e7a64cff
@@ -36,7 +36,7 @@ bs-hl-color=dc5e59ff
 separator-color=00000000
 
 text-color=f7f8f8ff
-text-clear-color=5e9ae7ff
+text-clear-color=6f7bbcff
 text-ver-color=5ab66bff
 text-wrong-color=dc5e59ff
 text-caps-lock-color=e7a64cff

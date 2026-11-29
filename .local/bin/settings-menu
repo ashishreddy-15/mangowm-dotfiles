@@ -166,7 +166,7 @@ choice="$({
     item "Sound" "$(sound_status)" sound sound "volume audio speakers microphone output input"
     item "Displays" "$(displays_status)" displays display "monitor screen resolution scale"
     item "Appearance" "$(appearance_status)" appearance appearance "theme dark light font icons cursor gtk"
-    item "Accent colour" "${accent_now^} · active workspace, focused window, menus" accent "accent-$accent_now" "color colour highlight theme blue teal"
+    item "Accent colour" "${accent_now^} · active workspace, focused window, menus" accent "accent-$accent_now" "color colour highlight theme indigo blue teal violet"
     item "Power mode" "$(power_status)" power power-mode "battery performance saver profile"
     item "Night light" "$night_state" night night "warm blue light eyes evening"
     item "Awake mode" "$awake_state" awake awake "caffeine stay on idle sleep lock"

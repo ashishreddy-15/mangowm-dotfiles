@@ -9,11 +9,12 @@ Surfaces use tonal elevation and `1px`/`2px` hairline borders on a `4px` grid. N
 "Neutral Gray" (`#161616` canvas, `#1c1c1c` surfaces), whose flat mid-dark greys and dusty hues read as dated. A
 near-black canvas, panels one step lighter and lit from the top, white-alpha hairlines, and text in four cool greys.
 
-UI chrome is grey; colour is reserved for the accent and the state tokens below. The one colour accent (default blue
-`#5e9ae7`) is used only for "you are here": the bar's active workspace, the focused window border and the menus' text
-cursor. It can be switched in Settings → Accent colour (`.local/bin/accent`) to teal `#3dafae`, lavender `#988bdd`,
-slate `#869ab4` or graphite `#9a9a9a`. All share one brightness (OKLCH L ≈ 0.68, 6.1–6.8:1 on `#08090a`) with a clean
-modern chroma, and green/amber/red are never accents. Status colours appear only while their state lasts. The
+UI chrome is grey; colour is reserved for the accent and the state tokens below. The one colour accent (default indigo
+`#6f7bbc`) is used only for "you are here": the bar's active workspace, the focused window border and the menus' text
+cursor. It can be switched in Settings → Accent colour (`.local/bin/accent`) to blue `#4f84ba`, teal `#0d9298`,
+violet `#8e70b0` or graphite `#808080`. All five are one family: the same OKLCH lightness and chroma (L 0.60, C 0.10;
+4.8–5.3:1 on `#08090a`, above the 3:1 minimum for markers) with hues spaced around the wheel. Deep rather than light,
+like Linear's indigo, so a marker never outshouts the text. Green/amber/red are never accents. Status colours appear only while their state lasts. The
 screenshot pen uses `state_danger`.
 
 | Token             | `#RRGGBB` | Linear token          | Role                                                                 |
@@ -26,7 +27,7 @@ screenshot pen uses `state_danger`.
 | `border_hairline` | white 8%  | `border-translucent-strong` | Menu frame and dividers (where alpha works)                    |
 | `border_subtle`   | `#23252a` | `border-primary`      | Solid hairline where alpha doesn't work (terminal selection, fzf)    |
 | `border_muted`    | `#2a2b30` | —                     | Solid overlay borders: notifications, tooltips, jump letters, login box |
-| `border_focus`    | `#5e9ae7` | —                     | Focused window border (= the accent)                                 |
+| `border_focus`    | `#6f7bbc` | —                     | Focused window border (= the accent)                                 |
 | `text_primary`    | `#f7f8f8` | `text-primary`        | Titles, the selected menu row, typed text, bar text                  |
 | `text_secondary`  | `#d0d6e0` | `text-secondary`      | Menu item names, notification body, key glyphs in hints, GTK selection |
 | `text_tertiary`   | `#8a8f98` | `text-tertiary`       | Descriptions (Regular weight), icons, bar date, inactive window titles |
@@ -42,7 +43,7 @@ strokes in `text_tertiary`; the accent swatches are plain colour dots.
 | `state_ok`      | `#5ab66b` | `0x5ab66bff` | `5ab66bff` | Charging, camera in use, maximized window, lock verifying |
 | `state_warn`    | `#e7a64c` | `0xe7a64cff` | `e7a64cff` | Battery warning, microphone in use, caps lock active |
 | `state_danger`  | `#dc5e59` | `0xdc5e59ff` | `dc5e59ff` | Urgent, critical battery, error, recording, disconnected |
-| `state_info`    | `#5e9ae7` | `0x5e9ae7ff` | `5e9ae7ff` | The accent: active workspace, focused window and scratchpad border, menu cursor, lock cleared |
+| `state_info`    | `#6f7bbc` | `0x6f7bbcff` | `6f7bbcff` | The accent: active workspace, focused window and scratchpad border, menu cursor, lock cleared |
 | `state_global`  | `#a87ca0` | `0xa87ca0ff` | `a87ca0ff` | Global/sticky window border                   |
 | `state_overlay` | `#5fa38b` | `0x5fa38bff` | `5fa38bff` | Overlay window border                         |
 
