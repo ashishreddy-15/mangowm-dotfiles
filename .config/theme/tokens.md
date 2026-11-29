@@ -87,7 +87,14 @@ uses `state_danger` / `state_warn` for diagnostics.
 ## Spatial & Motion System
 
 - **Grid unit**: `4px` (`6px` window gaps, `12x10` terminal pad, `12,14` toast pad)
-- **Corner radius**: `6px` for MangoWM windows, Waybar hover highlights and Mako (`0px` when single window in MangoWM); Rofi menus `12px` with an `8px` selection, a 64px search field (no magnifier) and a hairline under it, no row dividers (Linear-style)
+- **Corner radius**: one small scale, by role (crisp, barely eased corners; 12px was tried and read as too round):
+  - `6px` for every surface: windows (square when a window is alone on its workspace), menus, notifications, the
+    volume/brightness popup, bar tooltips
+  - `4px` for things inside a surface: menu rows, bar hover highlights, overview jump letters
+  - `2px` for small details: notification icons
+  - Exceptions: the bar's active-workspace brackets are straight lines (`0`); mango draws the Alt+Tab switcher square,
+    so its title bar is square too
+- **Menus**: a 64px search field (no magnifier) with a hairline under it, no row dividers (Linear-style)
 - **Menu icons**: Lucide line icons in `#8a8f98` (`.local/share/icons/mango-menu/`), 18px in Settings and Power
 - **Borders**: `2px` compositor windows (`0px` when single), `1px` UI surfaces
 - **Display scaling**: `1.25` on the 14" `1920x1200` laptop (`eDP-1`, ~162 PPI; 1.5 felt too big), `1.0` on the 27" `2560x1440` (`HDMI-A-1`, ~108 PPI)

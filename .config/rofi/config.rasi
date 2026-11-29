@@ -61,7 +61,7 @@ window {
     background-image: linear-gradient(to bottom, #151618, #0f1011);   /* @bg-top -> @bg (gradients take no variables) */
     border: 1px solid;
     border-color: @hair;
-    border-radius: 12px;
+    border-radius: 6px;
 }
 
 mainbox {
@@ -125,7 +125,7 @@ element {
     children: [ element-icon, element-text ];
     spacing: 12px;
     padding: 10px 14px 10px 12px;
-    border-radius: 8px;
+    border-radius: 4px;
     cursor: pointer;
 }
 

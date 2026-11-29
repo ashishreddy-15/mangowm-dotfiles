@@ -10,8 +10,8 @@ searched with `Super + /`. These are plain, hand-written configs, linked into `~
 
 | Part | Tool | Highlights |
 |---|---|---|
-| Window manager | mango | Tiling with gaps, focus follows mouse, trackpad gestures, soft shadows only on floating windows |
-| Bar | waybar | Transparent and full width, in two fixed groups: workspaces on the left; privacy, status, tray, battery and the date and time on the right, clock at the very edge. No pills; the active workspace sits in blue square brackets. On the external monitor the zones sit in a centred 30 cm column, the same reach as the laptop |
+| Window manager | mango | Tiling with gaps, small 6 px corners (square when a window is alone), focus follows mouse, trackpad gestures, soft shadows only on floating windows |
+| Bar | waybar | Transparent and full width, in two fixed groups: workspaces on the left; privacy, status, tray, battery and the date and time on the right, clock at the very edge. No pills; the active workspace sits in square brackets in the accent colour. On the external monitor the zones sit in a centred 30 cm column, the same reach as the laptop |
 | Privacy dots | `bar-privacy` | Amber dot while an app uses the microphone, green while the camera is on, red while recording the screen (click to stop); event-driven, no idle cost |
 | Screen recording | `screen-record` (wf-recorder) | `Super + Alt + R`, drag a region; again (or click the red dot) to stop. GPU-encoded MP4 in `~/Videos/Recordings` |
 | Status | `bar-status` | Plain glyphs, hidden until something needs attention (warnings in amber first): hot CPU, low disk, offline, Bluetooth connected, Awake mode, Do Not Disturb (with how many notifications you missed), updates available. Click to see the missed notifications or install the updates |
@@ -31,7 +31,8 @@ searched with `Super + /`. These are plain, hand-written configs, linked into `~
 
 All colours come from one palette, **Ink**, documented in [`.config/theme/tokens.md`](.config/theme/tokens.md): Linear's
 dark theme (near-black `#08090a`, panels one step lighter, white hairlines, four cool text greys), with colour only for
-the accent and status. The terminal and editor keep softer text colours for reading.
+the accent and status. Corners follow one small scale: 6 px for windows, menus and notifications, 4 px for things
+inside them. The terminal and editor keep softer text colours for reading.
 
 ## Keys
 
@@ -41,7 +42,7 @@ the accent and status. The terminal and editor keep softer text colours for read
 |---|---|
 | `Super + Space` | Apps |
 | `Super + Enter` / `E` | Terminal / Files |
-| `Super + I` | Settings: Wi-Fi, Bluetooth, sound, displays, appearance, power mode, night light, Awake mode |
+| `Super + I` | Settings: Wi-Fi, Bluetooth, sound, displays, appearance, accent colour, power mode, night light, Awake mode |
 | `Super + V` | Clipboard history |
 | `Super + X` | Power: lock, sleep, log out, restart, shut down |
 | `Super + Esc` | Lock |
