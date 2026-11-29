@@ -1,10 +1,10 @@
 # mangowm-dotfiles
 
 A calm, near-black [MangoWM](https://github.com/DreamMaoMao/mangowm) desktop on CachyOS (Arch). It's built to feel as
-easy as Windows or macOS: one floating bar, one app menu, a settings menu and a power menu, and every shortcut can be
+easy as Windows or macOS: one quiet bar, one app menu, a settings menu and a power menu, and every shortcut can be
 searched with `Super + /`. These are plain, hand-written configs, linked into `~` with GNU Stow.
 
-![Desktop: floating bar, fastfetch and Neovim side by side](screenshots/desktop.png)
+![Desktop: transparent bar, fastfetch and Neovim side by side](screenshots/desktop.png)
 
 ## What's inside
 
