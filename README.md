@@ -95,8 +95,9 @@ chsh -s /usr/bin/zsh
 Stow refuses to overwrite real files. If it reports a conflict, move that file aside and run it again. Don't run
 `stow -D .` first, because that removes every link before the new ones are made.
 
-> **nwg-look:** pressing *Apply* in Settings → Appearance rewrites `~/.config/gtk-4.0/` with regular files. Run
-> `stow -v .` afterwards, and if it reports a conflict, move those files aside.
+> **nwg-look:** its own config (`.config/nwg-look/config`, stowed) has `export-gtk4-symlinks` off. With it on,
+> pressing *Apply* in Settings → Appearance swaps `~/.config/gtk-4.0/gtk.css` for a link into the theme, which drops
+> the Ink colours from GTK4 apps (and its import of `libadwaita.css` fails, so they fall back to stock Adwaita).
 
 ## Login screen (Ly)
 

@@ -1,4 +1,92 @@
+/* Ink surfaces for libadwaita apps (.config/theme/tokens.md): window and header bars sit on bg_surface,
+   content areas on bg_canvas, popovers and dialogs one step up on bg_surface_top.
+   Set both ways: @define-color (old) and :root variables (libadwaita 1.6+). */
+@define-color window_bg_color #0f1011;
+@define-color window_fg_color #f7f8f8;
+@define-color view_bg_color #08090a;
+@define-color view_fg_color #f7f8f8;
+@define-color headerbar_bg_color #0f1011;
+@define-color headerbar_fg_color #f7f8f8;
+@define-color headerbar_backdrop_color #0f1011;
+@define-color headerbar_shade_color rgba(0, 0, 0, 0.36);
+@define-color headerbar_darker_shade_color rgba(0, 0, 0, 0.5);
+@define-color sidebar_bg_color #0b0c0d;
+@define-color sidebar_fg_color #d0d6e0;
+@define-color sidebar_backdrop_color #0b0c0d;
+@define-color sidebar_shade_color rgba(0, 0, 0, 0.25);
+@define-color sidebar_border_color #23252a;
+@define-color card_bg_color rgba(255, 255, 255, 0.03);
+@define-color card_fg_color #f7f8f8;
+@define-color card_shade_color rgba(0, 0, 0, 0.36);
+@define-color dialog_bg_color #151618;
+@define-color dialog_fg_color #f7f8f8;
+@define-color popover_bg_color #151618;
+@define-color popover_fg_color #f7f8f8;
+@define-color popover_shade_color rgba(0, 0, 0, 0.25);
+@define-color thumbnail_bg_color #151618;
+@define-color thumbnail_fg_color #f7f8f8;
+@define-color shade_color rgba(0, 0, 0, 0.25);
+@define-color scrollbar_outline_color rgba(0, 0, 0, 0.6);
+@define-color destructive_bg_color #dc5e59;
+@define-color destructive_fg_color #08090a;
+@define-color destructive_color #dc5e59;
+@define-color success_bg_color #5ab66b;
+@define-color success_fg_color #08090a;
+@define-color success_color #5ab66b;
+@define-color warning_bg_color #e7a64c;
+@define-color warning_fg_color #08090a;
+@define-color warning_color #e7a64c;
+@define-color error_bg_color #dc5e59;
+@define-color error_fg_color #08090a;
+@define-color error_color #dc5e59;
+
+:root {
+  --window-bg-color: #0f1011;
+  --window-fg-color: #f7f8f8;
+  --view-bg-color: #08090a;
+  --view-fg-color: #f7f8f8;
+  --headerbar-bg-color: #0f1011;
+  --headerbar-fg-color: #f7f8f8;
+  --headerbar-backdrop-color: #0f1011;
+  --headerbar-shade-color: rgba(0, 0, 0, 0.36);
+  --headerbar-darker-shade-color: rgba(0, 0, 0, 0.5);
+  --sidebar-bg-color: #0b0c0d;
+  --sidebar-fg-color: #d0d6e0;
+  --sidebar-backdrop-color: #0b0c0d;
+  --sidebar-shade-color: rgba(0, 0, 0, 0.25);
+  --sidebar-border-color: #23252a;
+  --card-bg-color: rgba(255, 255, 255, 0.03);
+  --card-fg-color: #f7f8f8;
+  --card-shade-color: rgba(0, 0, 0, 0.36);
+  --dialog-bg-color: #151618;
+  --dialog-fg-color: #f7f8f8;
+  --popover-bg-color: #151618;
+  --popover-fg-color: #f7f8f8;
+  --popover-shade-color: rgba(0, 0, 0, 0.25);
+  --thumbnail-bg-color: #151618;
+  --thumbnail-fg-color: #f7f8f8;
+  --shade-color: rgba(0, 0, 0, 0.25);
+  --scrollbar-outline-color: rgba(0, 0, 0, 0.6);
+  --destructive-bg-color: #dc5e59;
+  --destructive-fg-color: #08090a;
+  --destructive-color: #dc5e59;
+  --success-bg-color: #5ab66b;
+  --success-fg-color: #08090a;
+  --success-color: #5ab66b;
+  --warning-bg-color: #e7a64c;
+  --warning-fg-color: #08090a;
+  --warning-color: #e7a64c;
+  --error-bg-color: #dc5e59;
+  --error-fg-color: #08090a;
+  --error-color: #dc5e59;
+}
+
 /* Ink accent overrides (.config/theme/tokens.md) */
 @define-color accent_bg_color #d0d6e0;
 @define-color accent_fg_color #08090a;
 @define-color accent_color #d0d6e0;
+:root {
+  --accent-bg-color: #d0d6e0;
+  --accent-fg-color: #08090a;
+  --accent-color: #d0d6e0;
+}

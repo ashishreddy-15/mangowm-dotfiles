@@ -33,6 +33,11 @@ screenshot pen uses `state_danger`.
 | `text_tertiary`   | `#8a8f98` | `text-tertiary`       | Descriptions (Regular weight), icons, bar date, inactive window titles |
 | `text_quaternary` | `#62666d` | `text-quaternary`     | Placeholders, key hints, empty workspaces                            |
 
+GTK3/GTK4 apps (adw-gtk3-dark, libadwaita) get the same surfaces through `.config/gtk-{3,4}.0/gtk.css`: window and
+header bar `bg_surface`, content `bg_canvas`, sidebar `#0b0c0d`, popovers and dialogs `bg_surface_top`, selection
+`text_secondary` with `bg_canvas` text. One colour sits outside the palette: mango draws the Alt+Tab switcher panel in a
+hard-coded `0x17171ceb`, and the title bar under it copies that value so the two read as one piece.
+
 Menu icons are [Lucide](https://lucide.dev) (ISC licence, `.local/share/icons/mango-menu/LICENSE-lucide`), 1.75 px
 strokes in `text_tertiary`; the accent swatches are plain colour dots.
 
@@ -73,7 +78,7 @@ uses `state_danger` / `state_warn` for diagnostics.
 
 ## Typography
 
-- **UI Chrome** (Waybar, Rofi, Mako, Swaylock, GTK): `Inter` (`tnum` enabled in Waybar CSS)
+- **UI Chrome** (Waybar, Rofi, Mako, Swaylock, GTK): `Inter` (`tnum` enabled in Waybar CSS); GTK and Qt apps use `Inter 11`
   - Sizes are **whole pixels** (fractional sizes and letter-spacing put glyphs between pixels, which looks blurry):
     Rofi `14px` Medium names and `12px` Regular descriptions (fixed 96 DPI) · Waybar `14px` / 500 · Mako `13px` Medium (hierarchy via weight and colour, never `size="92%"`)
   - Shell UI uses **grayscale** smoothing (per-program rule in `fontconfig/fonts.conf`); browser/terminal keep RGB subpixel

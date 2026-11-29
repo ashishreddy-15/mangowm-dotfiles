@@ -1,3 +1,45 @@
+/* Ink surfaces for GTK 3 apps (.config/theme/tokens.md): window and header bars sit on bg_surface,
+   content areas on bg_canvas, popovers and dialogs one step up on bg_surface_top.
+   adw-gtk3 derives the old theme_* / borders / insensitive_* names from these. */
+@define-color window_bg_color #0f1011;
+@define-color window_fg_color #f7f8f8;
+@define-color view_bg_color #08090a;
+@define-color view_fg_color #f7f8f8;
+@define-color headerbar_bg_color #0f1011;
+@define-color headerbar_fg_color #f7f8f8;
+@define-color headerbar_backdrop_color #0f1011;
+@define-color headerbar_shade_color rgba(0, 0, 0, 0.36);
+@define-color headerbar_darker_shade_color rgba(0, 0, 0, 0.5);
+@define-color sidebar_bg_color #0b0c0d;
+@define-color sidebar_fg_color #d0d6e0;
+@define-color sidebar_backdrop_color #0b0c0d;
+@define-color sidebar_shade_color rgba(0, 0, 0, 0.25);
+@define-color sidebar_border_color #23252a;
+@define-color card_bg_color rgba(255, 255, 255, 0.03);
+@define-color card_fg_color #f7f8f8;
+@define-color card_shade_color rgba(0, 0, 0, 0.36);
+@define-color dialog_bg_color #151618;
+@define-color dialog_fg_color #f7f8f8;
+@define-color popover_bg_color #151618;
+@define-color popover_fg_color #f7f8f8;
+@define-color popover_shade_color rgba(0, 0, 0, 0.25);
+@define-color thumbnail_bg_color #151618;
+@define-color thumbnail_fg_color #f7f8f8;
+@define-color shade_color rgba(0, 0, 0, 0.25);
+@define-color scrollbar_outline_color rgba(0, 0, 0, 0.6);
+@define-color destructive_bg_color #dc5e59;
+@define-color destructive_fg_color #08090a;
+@define-color destructive_color #dc5e59;
+@define-color success_bg_color #5ab66b;
+@define-color success_fg_color #08090a;
+@define-color success_color #5ab66b;
+@define-color warning_bg_color #e7a64c;
+@define-color warning_fg_color #08090a;
+@define-color warning_color #e7a64c;
+@define-color error_bg_color #dc5e59;
+@define-color error_fg_color #08090a;
+@define-color error_color #dc5e59;
+
 /* Ink accent overrides (.config/theme/tokens.md) */
 @define-color accent_bg_color #d0d6e0;
 @define-color accent_fg_color #08090a;
