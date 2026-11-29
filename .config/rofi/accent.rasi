@@ -1,2 +1,2 @@
 /* Accent: blue (written by ~/.local/bin/accent; change it in Settings) */
-* { accent-tint: rgba(115, 147, 179, 0.18); }
+* { accent: #5e9ae7; }

@@ -11,7 +11,7 @@ icons="$HOME/.local/share/icons/mango-menu"
 # Sets $theme to rofi options. Each quoted value needs its own -theme-str: within
 # one, rofi reads a placeholder up to the *last* quote and swallows the rest.
 small() {
-    theme=(-theme-str "window { width: $1; } listview { lines: $2; } element-icon { size: 20px; }"
+    theme=(-theme-str "window { width: $1; } listview { lines: $2; } element-icon { size: 18px; }"
         -theme-str "entry { placeholder: \"$3\"; }"
         -theme-str "textbox-footer { enabled: false; }")
 }

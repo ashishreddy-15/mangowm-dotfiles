@@ -28,7 +28,7 @@ fi
 
 # Pango-markup escape; mako bodies may contain their own markup, so tags are stripped first
 esc() { local s; s=$(sed -E 's/<[^>]*>//g' <<<"$1"); s=${s//&/&amp;}; s=${s//</&lt;}; printf '%s' "${s//>/&gt;}"; }
-dim() { printf '<span size="9216" fgcolor="#9a9a9a">%s</span>' "$1"; }
+dim() { printf '<span size="9216" fgcolor="#8a8f98" weight="400">%s</span>' "$1"; }
 
 rows=()
 if makoctl mode 2>/dev/null | grep -qx dnd; then

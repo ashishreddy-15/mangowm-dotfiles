@@ -13,10 +13,11 @@ icons="$HOME/.local/share/icons/mango-menu"
 # Compact menu: <width> <rows> <placeholder, which names the menu>.
 # Sets $theme to rofi options. Each quoted value needs its own -theme-str: within
 # one, rofi reads a placeholder up to the *last* quote and swallows the rest.
-# Icons sit in small rounded tiles; no key-hint footer (a short fixed list).
+# Thin line icons (Lucide) with no tile, as in Linear; no key-hint footer (a
+# short fixed list). 18 px icons + 8 px padding keep rows tall enough for two lines.
 small() {
     theme=(-theme-str "window { width: $1; } listview { lines: $2; }"
-        -theme-str "element-icon { size: 26px; padding: 4px; border: 1px; border-color: #333333; border-radius: 9px; background-color: #222222; }"
+        -theme-str "element-icon { size: 18px; padding: 8px 4px; }"
         -theme-str "entry { placeholder: \"$3\"; }"
         -theme-str "textbox-footer { enabled: false; }")
 }
@@ -33,7 +34,7 @@ esc() { local s=${1//&/&amp;}; s=${s//</&lt;}; printf '%s' "${s//>/&gt;}"; }
 
 # item <title> <status> <id> <icon-name> [hidden search words]
 item() {
-    printf '%s&#10;<span size="9216" fgcolor="#9a9a9a">%s</span>\t%s\0icon\x1f%s/%s.svg\x1fmeta\x1f%s\n' \
+    printf '%s&#10;<span size="9216" fgcolor="#8a8f98" weight="400">%s</span>\t%s\0icon\x1f%s/%s.svg\x1fmeta\x1f%s\n' \
         "$(esc "$1")" "$(esc "$2")" "$3" "$icons" "$4" "${5:-}"
 }
 

@@ -5,8 +5,8 @@ vim.o.termguicolors = true
 vim.g.colors_name = "mono"
 
 -- Two palettes, picked by 'background' (Neovim sets it from the terminal at start and again whenever the terminal
--- reports a light/dark change, and setting it re-sources this scheme). The dark one is the desktop's "Neutral Gray"
--- (~/.config/theme/tokens.md) in its reading variant, the same as foot: background #161616 and soft text #c8c8c8,
+-- reports a light/dark change, and setting it re-sources this scheme). The dark one is the desktop's "Ink"
+-- (~/.config/theme/tokens.md) in its reading variant, the same as foot: background #08090a and soft text #c8c8c8,
 -- so the editor and the terminal it runs in are one surface. The light one is still the old "Carbon & Pewter".
 -- `muted` sits between text and dim (strings, operators); `sel` is the selection/current-item background.
 local light = vim.o.background == "light"
@@ -32,7 +32,7 @@ else
   -- Pure neutral greys from the desktop tokens (no blue tint). Errors and warnings use the desktop's status red and
   -- amber, so they never look like code (constants are rose, strings sand).
   c = {
-    bg = "#161616", surface = "#1c1c1c", raised = "#2e2e2e", border = "#333333", sel = "#2e2e2e",
+    bg = "#08090a", surface = "#0f1011", raised = "#232326", border = "#23252a", sel = "#232326",
     dim = "#6f6f6f", muted = "#8d8d8d", fg = "#c8c8c8", bright = "#e0e0e0",
     accent = "#c6c6c6", red = "#c95d47", amber = "#d4a054",
   }

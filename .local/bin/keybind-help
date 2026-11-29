@@ -66,8 +66,8 @@ Super + Shift + R        | Reload config              | refresh settings mango w
 '
 
 mono='Maple Mono NF'
-key_fg='#c6c6c6'
-head_fg='#8d8d8d'
+key_fg='#d0d6e0'
+head_fg='#8a8f98'
 
 esc() { local s=${1//&/&amp;}; s=${s//</&lt;}; printf '%s' "${s//>/&gt;}"; }
 trim() { local s=$1; s=${s#"${s%%[![:space:]]*}"}; printf '%s' "${s%"${s##*[![:space:]]}"}"; }
@@ -126,5 +126,5 @@ print | "$HOME/.local/bin/rofi-toggle" shortcuts -dmenu -i -no-custom -markup-ro
     -theme-str 'element { padding: 5px 8px; cursor: default; } element-icon { enabled: false; }' \
     -theme-str 'element selected.normal, element selected.active { background-color: transparent; }' \
     -theme-str 'entry { placeholder: "Find a shortcut: type what you want to do"; }' \
-    -theme-str "textbox-footer { str: \"<span foreground='#c6c6c6'>Esc</span>  Close\"; }" \
+    -theme-str "textbox-footer { str: \"<span foreground='#d0d6e0'>Esc</span>  Close\"; }" \
     "$@" >/dev/null || true

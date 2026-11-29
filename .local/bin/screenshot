@@ -9,7 +9,7 @@ set -euo pipefail
 screenshot_dir="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
 
 select_region() {
-    slurp -b "#16161688" -c "#c6c6c6ff" -s "#c6c6c618" -w 1
+    slurp -b "#08090a88" -c "#d0d6e0ff" -s "#d0d6e018" -w 1
 }
 
 new_file() {

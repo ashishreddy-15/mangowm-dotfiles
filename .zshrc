@@ -1,7 +1,7 @@
 # ~/.zshrc: interactive zsh for MangoWM (plain zsh, no framework, fast startup)
 # Plugins come from Arch packages: zsh-autosuggestions, zsh-syntax-highlighting,
 # zsh-history-substring-search, zsh-completions, fzf, eza, bat, fd, pkgfile.
-# Colours: Neutral Gray, terminal variant (muted hues, same as foot.ini and nvim).
+# Colours: Ink, terminal variant (muted hues, same as foot.ini and nvim).
 
 # ---------------------------------------------------------------------------
 # Environment
@@ -109,8 +109,8 @@ export FZF_DEFAULT_COMMAND='fd --type f --hidden --exclude .git'
 export FZF_CTRL_T_COMMAND=$FZF_DEFAULT_COMMAND
 export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
 export FZF_DEFAULT_OPTS="--height 40% --layout reverse --border rounded --info inline-right
-  --color bg:-1,bg+:#2e2e2e,fg:#a8a8a8,fg+:#f0f0f0,hl:#ffffff,hl+:#ffffff
-  --color border:#333333,prompt:#c6c6c6,pointer:#c6c6c6,marker:#c6c6c6
+  --color bg:-1,bg+:#232326,fg:#a8a8a8,fg+:#f7f8f8,hl:#ffffff,hl+:#ffffff
+  --color border:#23252a,prompt:#c6c6c6,pointer:#c6c6c6,marker:#c6c6c6
   --color info:#6f6f6f,spinner:#6f6f6f,header:#6f6f6f,gutter:-1"
 export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers --line-range=:200 {}'"
 export FZF_ALT_C_OPTS="--preview 'eza --tree --level=2 --icons=always --color=always {}'"
@@ -154,7 +154,7 @@ ZSH_HIGHLIGHT_STYLES[comment]='fg=#6f6f6f'
 
 # Up/Down search history for what you've typed so far (after syntax highlighting)
 source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
-HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=#2e2e2e,fg=#f0f0f0'
+HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_FOUND='bg=#232326,fg=#f7f8f8'
 HISTORY_SUBSTRING_SEARCH_HIGHLIGHT_NOT_FOUND='fg=#cb8c7f'
 HISTORY_SUBSTRING_SEARCH_ENSURE_UNIQUE=1
 [[ -n ${key[Up]}   ]] && bindkey -- ${key[Up]}   history-substring-search-up
@@ -252,7 +252,7 @@ add-zsh-hook preexec _timer_start
 add-zsh-hook precmd _prompt_precmd
 
 # Long paths keep the last three folders: …/src/main/java
-PROMPT='%B%F{#f0f0f0}%(4~|…/%3~|%~)%f%b${vcs_info_msg_0_}${_prompt_took}
+PROMPT='%B%F{#f7f8f8}%(4~|…/%3~|%~)%f%b${vcs_info_msg_0_}${_prompt_took}
 %(?.%F{#c6c6c6}.%F{#cb8c7f})❯%f '
 
 # `clear` shouldn't leave a blank line above the next prompt

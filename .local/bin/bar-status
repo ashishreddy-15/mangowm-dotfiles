@@ -147,9 +147,9 @@ while kill -0 "$waybar_pid" 2>/dev/null; do
     fi
 
     icons=() tips=("${warn_t[@]}" "${act_t[@]}" "${calm_t[@]}")
-    for x in "${warn_i[@]}"; do icons+=("<span color='#d4a054'>$x</span>"); done
-    for x in "${act_i[@]}";  do icons+=("<span color='#f0f0f0'>$x</span>"); done
-    for x in "${calm_i[@]}"; do icons+=("<span color='#8d8d8d'>$x</span>"); done
+    for x in "${warn_i[@]}"; do icons+=("<span color='#e7a64c'>$x</span>"); done
+    for x in "${act_i[@]}";  do icons+=("<span color='#f7f8f8'>$x</span>"); done
+    for x in "${calm_i[@]}"; do icons+=("<span color='#8a8f98'>$x</span>"); done
 
     if ((${#icons[@]} == 0)); then
         out='{"text":"","class":"idle"}'

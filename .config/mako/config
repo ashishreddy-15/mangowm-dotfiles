@@ -1,6 +1,6 @@
 # Mako Notification Daemon Configuration
 # Reference: man 5 mako
-# Palette: Neutral Gray (.config/theme/tokens.md)
+# Palette: Ink (.config/theme/tokens.md)
 
 max-history=15
 sort=-time
@@ -8,13 +8,13 @@ sort=-time
 # Typography & Surfaces
 # Whole-pixel size; hierarchy via weight/colour, not fractional sizes (crisper)
 font=Inter Medium 13px
-background-color=#1c1c1cff
-text-color=#f0f0f0ff
-border-color=#474747ff
+background-color=#0f1011ff
+text-color=#f7f8f8ff
+border-color=#2a2b30ff
 border-size=1
 border-radius=6
-progress-color=over #2e2e2eff
-format=<span weight="600" color="#f0f0f0">%s</span>\n<span color="#a8a8a8">%b</span>
+progress-color=over #232326ff
+format=<span weight="600" color="#f7f8f8">%s</span>\n<span color="#d0d6e0">%b</span>
 
 # Layout & Geometry
 width=340
@@ -46,18 +46,17 @@ on-button-middle=dismiss-all
 # column (640 px in from the screen edge, like the bar's right group) instead
 # of the far corner, where they're easy to miss. Matches by output name; another
 # monitor needs its own section: (width - 30 cm in px) / 2.
-[output=HDMI-A-1]
 outer-margin=6,640,0,0
 [grouped]
-format=<span weight="600" color="#f0f0f0">%s</span> <span color="#6f6f6f">(%g)</span>\n<span color="#a8a8a8">%b</span>
+format=<span weight="600" color="#f7f8f8">%s</span> <span color="#62666d">(%g)</span>\n<span color="#d0d6e0">%b</span>
 
 [urgency=low]
-text-color=#a8a8a8ff
-border-color=#474747ff
+text-color=#8a8f98ff
+border-color=#2a2b30ff
 default-timeout=3000
 
 [urgency=critical]
-border-color=#c95d47ff
+border-color=#dc5e59ff
 default-timeout=0
 
 # Compact OSD overlay for volume & brightness feedback, just under the bar
@@ -67,15 +66,15 @@ outer-margin=10,0,0,0
 width=260
 height=64
 padding=10,14
-border-color=#474747ff
-progress-color=over #c6c6c638
+border-color=#2a2b30ff
+progress-color=over #d0d6e038
 default-timeout=1500
 ignore-timeout=1
 history=0
 icons=0
 group-by=category
 text-alignment=center
-format=<span weight="600" color="#f0f0f0">%s</span>   <span color="#c6c6c6">%b</span>
+format=<span weight="600" color="#f7f8f8">%s</span>   <span color="#d0d6e0">%b</span>
 
 # Do Not Disturb mode (still lets critical alerts surface). Each hidden
 # notification updates the bar's missed count (missed-notifications).

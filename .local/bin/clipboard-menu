@@ -14,7 +14,7 @@ selection="$(cliphist list | "$HOME/.local/bin/rofi-toggle" clipboard -dmenu -i 
     -display-columns 2 -display-column-separator '\t' \
     -theme-str 'element-icon { enabled: false; }' \
     -theme-str 'entry { placeholder: "Search clipboard history"; }' \
-    -theme-str "textbox-footer { str: \"<span foreground='#c6c6c6'>↵</span>  Copy      <span foreground='#c6c6c6'>Esc</span>  Close\"; }")" || exit 0
+    -theme-str "textbox-footer { str: \"<span foreground='#d0d6e0'>↵</span>  Copy      <span foreground='#d0d6e0'>Esc</span>  Close\"; }")" || exit 0
 [[ -z "$selection" ]] && exit 0
 
 cliphist decode <<< "$selection" | wl-copy

@@ -24,7 +24,7 @@ upgrade() {
 
 if ((dnd && updates > 0)); then
     missed=$("$bin/missed-notifications" --count 2>/dev/null || echo 0)
-    dim() { printf '<span size="9216" fgcolor="#9a9a9a">%s</span>' "$1"; }
+    dim() { printf '<span size="9216" fgcolor="#8a8f98" weight="400">%s</span>' "$1"; }
     s=s; ((updates == 1)) && s=""
     choice=$(printf '%s\n' \
         "Missed notifications&#10;$(dim "$missed arrived while Do Not Disturb was on")"$'\t'"missed" \

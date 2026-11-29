@@ -1,10 +1,11 @@
 /*
  * Rofi: app launcher and every menu (Super+Space / I / X / V / /)
- * Raycast/Alfred-style: a large search field whose placeholder names the menu,
- * two-line rows (32 px icon, name, dim description) with a soft selection pill,
- * and a footer with key hints. Each menu script sets its own placeholder and
- * hints (entry / textbox-footer via -theme-str).
- * Palette: Neutral Gray (../theme/tokens.md). Reference: man rofi-theme
+ * Modelled on Linear's command menu (values from linear.app's own stylesheet):
+ * a near-black panel lit from the top, an 8% white hairline, a tall search field
+ * with no magnifier, two-line rows (icon, name, dim description) whose name
+ * brightens when selected, and a footer with key hints. Each menu script sets
+ * its own placeholder and hints (entry / textbox-footer via -theme-str).
+ * Palette: Ink (../theme/tokens.md). Reference: man rofi-theme
  */
 
 configuration {
@@ -29,19 +30,17 @@ configuration {
    separators) otherwise leaks into anything this file doesn't restyle. */
 @theme "/dev/null"
 
-/* @accent-tint: the selected row, from the desktop accent (Settings -> Accent colour) */
+/* @accent: the text cursor, from the desktop accent (Settings -> Accent colour) */
 @import "accent.rasi"
 
 * {
-    bg:      #1c1c1c;
-    fg:      #f0f0f0;
-    dim:     #a8a8a8;
-    muted:   #6f6f6f;
-    sel:     #2e2e2e;
-    hair:    #333333;
-    edge:    #474747;
-    accent:  #c6c6c6;
-    accent-dim: #8d8d8d;
+    bg:      #0f1011;                      /* panel */
+    fg:      #f7f8f8;                      /* selected name, typed text */
+    name:    #d0d6e0;                      /* item names */
+    dim:     #8a8f98;                      /* descriptions, icons */
+    muted:   #62666d;                      /* placeholder, key hints */
+    sel:     rgba(255, 255, 255, 0.05);    /* selected row */
+    hair:    rgba(255, 255, 255, 0.08);    /* frame and dividers */
 
     background-color: transparent;
     text-color: @fg;
@@ -58,8 +57,10 @@ window {
     width: 720px;
     padding: 0;
     background-color: @bg;
+    /* Lit from the top, like Linear's panels: a faint lift at the top edge */
+    background-image: linear-gradient(to bottom, #151618, #0f1011);   /* @bg-top -> @bg (gradients take no variables) */
     border: 1px solid;
-    border-color: @edge;
+    border-color: @hair;
     border-radius: 12px;
 }
 
@@ -68,23 +69,12 @@ mainbox {
     spacing: 0;
 }
 
-/* Search field: its own row, separated from the results by one hairline */
+/* Search field: its own 64 px row, no magnifier, one hairline under it */
 inputbar {
-    children: [ textbox-search, entry ];
-    spacing: 12px;
-    padding: 18px 20px;
+    children: [ entry ];
+    padding: 22px 24px;
     border: 0 0 1px 0;
     border-color: @hair;
-}
-
-textbox-search {
-    expand: false;
-    str: "󰍉";
-    /* A "Propo" Nerd Font gives the icon its real width (Maple Mono NF squeezes it
-       into one 8 px cell, so it spilled 4 px toward the search text) */
-    font: "Symbols Nerd Font, MesloLGS Nerd Font Propo, Maple Mono NF 17";
-    text-color: @accent;
-    vertical-align: 0.5;
 }
 
 entry {
@@ -92,7 +82,8 @@ entry {
     /* 12pt = 16px: the search text leads, like Spotlight */
     font: "Inter Medium 12";
     text-color: @fg;
-    placeholder-color: @accent-dim;
+    placeholder-color: @muted;
+    cursor-color: @accent;
     cursor: text;
     vertical-align: 0.5;
 }
@@ -108,7 +99,7 @@ textbox {
 
 /* Key hints, right-aligned under a hairline */
 textbox-footer {
-    str: "<span foreground='#c6c6c6'>↵</span>  Open      <span foreground='#c6c6c6'>Esc</span>  Close";
+    str: "<span foreground='#d0d6e0'>↵</span>  Open      <span foreground='#d0d6e0'>Esc</span>  Close";
     markup: true;
     expand: false;
     horizontal-align: 1;
@@ -116,7 +107,7 @@ textbox-footer {
     border: 1px 0 0 0;
     border-color: @hair;
     font: "Inter Medium 9";
-    text-color: @accent-dim;
+    text-color: @muted;
 }
 
 /* Results: 7 rows, spacing + selection pill instead of divider lines */
@@ -132,8 +123,8 @@ listview {
 
 element {
     children: [ element-icon, element-text ];
-    spacing: 14px;
-    padding: 8px 12px;
+    spacing: 12px;
+    padding: 10px 14px 10px 12px;
     border-radius: 8px;
     cursor: pointer;
 }
@@ -143,14 +134,13 @@ element alternate.normal,
 element normal.active,
 element alternate.active {
     background-color: transparent;
-    text-color: @fg;
+    text-color: @name;
 }
 
-/* Selected row: a faint (18%) tint of the accent, the same "you are here"
-   colour as the bar's active workspace and the focused window */
+/* Selected row: the name brightens and the row lifts by 5% white (Linear) */
 element selected.normal,
 element selected.active {
-    background-color: @accent-tint;
+    background-color: @sel;
     text-color: @fg;
 }
 

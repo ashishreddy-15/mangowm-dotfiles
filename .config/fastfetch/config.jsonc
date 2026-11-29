@@ -1,4 +1,4 @@
-// fastfetch: run `fastfetch`. Neutral Gray, using the terminal's own palette slots
+// fastfetch: run `fastfetch`. Ink, using the terminal's own palette slots
 // (foot.ini): labels in dim grey (90), values in the normal text colour, meters
 // green / yellow / red by level, like the bar's status colours. No logo; four ruled
 // sections on one gutter. Nothing slow runs: Java and Maven are read from SDKMAN's

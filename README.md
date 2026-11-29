@@ -16,12 +16,12 @@ searched with `Super + /`. These are plain, hand-written configs, linked into `~
 | Screen recording | `screen-record` (wf-recorder) | `Super + Alt + R`, drag a region; again (or click the red dot) to stop. GPU-encoded MP4 in `~/Videos/Recordings` |
 | Status | `bar-status` | Plain glyphs, hidden until something needs attention (warnings in amber first): hot CPU, low disk, offline, Bluetooth connected, Awake mode, Do Not Disturb (with how many notifications you missed), updates available. Click to see the missed notifications or install the updates |
 | Updates | `update-check` + systemd timer | Counts available updates every 4 hours with `checkupdates` (never touches the real package database) |
-| Menus | rofi | Raycast-style apps menu (icon, name, description), a settings menu that shows live status, power, clipboard and shortcut menus; press the same key again to close |
+| Menus | rofi | Modelled on Linear's command menu: a near-black panel lit from the top, a tall search field, thin Lucide icons, names that brighten when selected. Apps menu (icon, name, description), a settings menu that shows live status, power, clipboard and shortcut menus; press the same key again to close |
 | Notifications | mako | Top-right on the laptop; on the external monitor at the right edge of the bar's 30 cm column, under the clock, so they appear where you look. The volume and brightness popup sits under the bar |
 | Terminal | foot | Maple Mono NF, softer text and muted colours for long reading |
 | Shell | zsh | No framework (about 0.03 s to start): autosuggestions, syntax highlighting, fzf, a two-line prompt |
 | Editor | Neovim | lazy.nvim, Java through intellij-lsp, DAP, neotest; colour scheme matches the terminal |
-| Accent colour | `accent` | One colour for "you are here" only (active workspace, focused window, selected menu row). Settings → Accent colour: Blue (default), Teal, Lavender, Slate or Graphite; all equally muted, never green, amber or red (those mean status) |
+| Accent colour | `accent` | One colour for "you are here" only (active workspace, focused window, the menus' text cursor). Settings → Accent colour: Blue (default), Teal, Lavender, Slate or Graphite; all equally muted, never green, amber or red (those mean status) |
 | Night light | `night-light` (wlsunset) | Warm screen every evening, 19:00–06:30 with a 30-minute fade; Settings → Night light switches between Automatic, On now and Off |
 | Idle and lock | swayidle, swaylock | Dim at 4 min, lock at 5, screen off at 6; **Awake mode** pauses all three |
 | System info | fastfetch | No logo; system, hardware (with usage bars), desktop and dev sections (Java, Maven, Node) |
@@ -29,9 +29,9 @@ searched with `Super + /`. These are plain, hand-written configs, linked into `~
 
 ![Menus: apps, settings with live status, and power](screenshots/menus.png)
 
-All colours come from one palette, **Neutral Gray**, documented in
-[`.config/theme/tokens.md`](.config/theme/tokens.md). The UI uses pure greys, with colour only for status, and the
-terminal and editor use a softer variant for reading.
+All colours come from one palette, **Ink**, documented in [`.config/theme/tokens.md`](.config/theme/tokens.md): Linear's
+dark theme (near-black `#08090a`, panels one step lighter, white hairlines, four cool text greys), with colour only for
+the accent and status. The terminal and editor keep softer text colours for reading.
 
 ## Keys
 
@@ -100,7 +100,7 @@ Stow refuses to overwrite real files. If it reports a conflict, move that file a
 
 ## Login screen (Ly)
 
-[Ly](https://codeberg.org/fairyglade/ly) replaces SDDM: a calm text-mode login in the same Neutral Gray palette, with
+[Ly](https://codeberg.org/fairyglade/ly) replaces SDDM: a calm text-mode login in the same Ink palette, with
 a big clock above the login box and your user remembered, so the cursor starts in the password field. The key hints
 are hidden, but the keys still work: F1 shuts down, F2 restarts, F3 sleeps, F7 shows the password. Its config is `system/ly/config.ini` (a system file, so it's copied with sudo, not stowed).
 

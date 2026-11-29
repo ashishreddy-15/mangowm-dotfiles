@@ -1,6 +1,6 @@
 # Swaylock Configuration
 # Reference: man 1 swaylock
-# Palette: Neutral Gray (.config/theme/tokens.md)
+# Palette: Ink (.config/theme/tokens.md)
 
 # Behavior
 daemonize
@@ -9,7 +9,7 @@ show-failed-attempts
 indicator-caps-lock
 
 # Background (replace `color` with `image=/path/to/wallpaper` + `scaling=fill` for an image)
-color=161616
+color=08090a
 
 # Font & indicator geometry
 font=Inter
@@ -18,25 +18,25 @@ indicator-radius=80
 indicator-thickness=6
 
 # Indicator palette (format: rrggbbaa)
-inside-color=1c1c1cff
-inside-clear-color=1c1c1cff
-inside-ver-color=1c1c1cff
-inside-wrong-color=1c1c1cff
-inside-caps-lock-color=1c1c1cff
+inside-color=0f1011ff
+inside-clear-color=0f1011ff
+inside-ver-color=0f1011ff
+inside-wrong-color=0f1011ff
+inside-caps-lock-color=0f1011ff
 
-ring-color=474747ff
-ring-clear-color=7393b3ff
-ring-ver-color=89aa61ff
-ring-wrong-color=c95d47ff
-ring-caps-lock-color=d4a054ff
+ring-color=2a2b30ff
+ring-clear-color=5e9ae7ff
+ring-ver-color=5ab66bff
+ring-wrong-color=dc5e59ff
+ring-caps-lock-color=e7a64cff
 
 line-uses-inside
-key-hl-color=c6c6c6ff
-bs-hl-color=c95d47ff
+key-hl-color=d0d6e0ff
+bs-hl-color=dc5e59ff
 separator-color=00000000
 
-text-color=f0f0f0ff
-text-clear-color=7393b3ff
-text-ver-color=89aa61ff
-text-wrong-color=c95d47ff
-text-caps-lock-color=d4a054ff
+text-color=f7f8f8ff
+text-clear-color=5e9ae7ff
+text-ver-color=5ab66bff
+text-wrong-color=dc5e59ff
+text-caps-lock-color=e7a64cff

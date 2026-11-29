@@ -27,9 +27,9 @@ set -uo pipefail
 CAM_TICK=3
 waybar_pid=$PPID
 
-C_MIC='#d4a054'      # state_warn: amber, like macOS's orange mic dot
-C_CAM='#89aa61'      # state_ok: green, like macOS's camera dot
-C_REC='#c95d47'      # state_danger: red, screen recording
+C_MIC='#e7a64c'      # state_warn: amber, like macOS's orange mic dot
+C_CAM='#5ab66b'      # state_ok: green, like macOS's camera dot
+C_REC='#dc5e59'      # state_danger: red, screen recording
 
 runtime="${XDG_RUNTIME_DIR:-/tmp}"
 

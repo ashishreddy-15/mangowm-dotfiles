@@ -1,10 +1,10 @@
 @import "accent.css";   /* @accent: the desktop's accent colour (Settings -> Accent colour) */
 
 /*
- * Waybar Stylesheet — Neutral Gray, transparent bar
+ * Waybar Stylesheet — Ink, transparent bar
  * Palette & typography tokens: ../.config/theme/tokens.md
  *
- * No background, borders or pills: the bar's text sits on the desktop (#161616)
+ * No background, borders or pills: the bar's text sits on the desktop (#08090a)
  * in the strip above the windows, like macOS 26's transparent menu bar. Shapes
  * appear only on hover (a faint flat highlight with the windows' 6 px corners).
  * Two fixed groups (modules.jsonc): workspaces left, status + clock right; on an
@@ -26,7 +26,7 @@
 window#waybar,
 window#waybar > box {
     background-color: transparent;
-    color: #f0f0f0;
+    color: #f7f8f8;
 }
 
 /* Centre the text in the whole strip above the windows, not just in the bar:
@@ -79,13 +79,13 @@ button:hover {
 }
 
 tooltip {
-    background-color: #1c1c1c;
-    border: 1px solid #474747;
+    background-color: #0f1011;
+    border: 1px solid #2a2b30;
     border-radius: 10px;
 }
 
 tooltip label {
-    color: #f0f0f0;
+    color: #f7f8f8;
     padding: 8px 10px;
 }
 
@@ -102,15 +102,15 @@ tooltip label {
     padding: 0 4px;
     margin: 3px 3px;
     border-radius: 6px;
-    color: #6f6f6f;
+    color: #62666d;
 }
 
 #workspaces button:hover {
-    color: #f0f0f0;
+    color: #f7f8f8;
 }
 
 #workspaces button.active {
-    color: #f0f0f0;
+    color: #f7f8f8;
     font-weight: 600;
     border-radius: 0;
     background-color: transparent;
@@ -123,11 +123,11 @@ tooltip label {
 }
 
 #workspaces button.urgent {
-    color: #d4a054;
+    color: #e7a64c;
 }
 
 #workspaces button.overview {
-    color: #c6c6c6;
+    color: #d0d6e0;
 }
 
 /* ==========================================================================
@@ -137,7 +137,7 @@ tooltip label {
     padding: 0 10px;
     margin: 2px 0;
     border-radius: 6px;
-    color: #f0f0f0;
+    color: #f7f8f8;
 }
 
 #clock:hover {
@@ -155,7 +155,7 @@ tooltip label {
     padding: 0 8px;
     margin: 2px 0;
     border-radius: 6px;
-    color: #f0f0f0;
+    color: #f7f8f8;
 }
 
 #custom-privacy:hover,
@@ -166,15 +166,15 @@ tooltip label {
 
 #battery.charging,
 #battery.plugged {
-    color: #89aa61;
+    color: #5ab66b;
 }
 
 #battery.warning:not(.charging) {
-    color: #d4a054;
+    color: #e7a64c;
 }
 
 #battery.critical:not(.charging) {
-    color: #c95d47;
+    color: #dc5e59;
 }
 
 #tray > .passive {
